@@ -9,3 +9,14 @@ test('A boundary crossing two milestones shows each once',()=>{
  assert.equal(cards(before,after).map(c=>c.title).join(','),'BOUNDARY,BATTING MILESTONE,TEAM MILESTONE');
  assert.equal(cards(after,after).length,0);
 });
+test('A wide gets an inline delivery cue once',()=>{
+ const a={deliveryHistory:[],batStats:{}};
+ const b={...a,deliveryHistory:[{label:'Wd+1'}]};
+ assert.equal(cards(a,b)[0].rows[0][0],'WIDE');
+ assert.equal(cards(b,b).length,0);
+});
+test('A wicket precedes dismissal details and a five wicket milestone',()=>{
+ const a={wickets:4,bowler:'Ali',bowlStats:{Ali:{w:4}}};
+ const b={wickets:5,dismissed:['Sam'],batStats:{Sam:{r:10,b:3}},bowlStats:{Ali:{w:5}}};
+ assert.equal(cards(a,b).map(x=>x.title).join(','),'WICKET,LAST DISMISSAL,FIVE-WICKET HAUL');
+});

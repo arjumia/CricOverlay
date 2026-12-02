@@ -34,3 +34,25 @@ body:has(.admin-login-page:not([hidden])){min-height:100vh;display:grid;place-it
 @media(max-width:700px){.admin-editor.inline-editor .section-head{padding-right:85px}.admin-editor.inline-editor .editor-layout{grid-template-columns:1fr}.admin-editor.inline-editor .editor-panel{padding:14px}}
 
 #dashboard .section-head .add-record{float:none;margin:0;flex-shrink:0}
+
+#user-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+#user-metrics div{border:1px solid #dce1e8;border-radius:10px;padding:14px 16px;background:#f9fafc}
+#user-metrics strong{display:block;font-size:26px;color:#223046}#user-metrics small,.access-table small{display:block;margin-top:4px;color:#566274}
+#users{overflow-x:auto}.access-table{width:100%;border-spacing:0;font-size:14px;color:#263345}
+.access-table th,.access-table td{text-align:left;padding:14px 10px;border-bottom:1px solid #e1e6ec}
+.access-table th{background:#f5f7fa;color:#4b5769;font-size:12px}.access-table tbody tr:hover{background:#fafbfc}
+.access-table input{width:68px}.access-table button,#users-refresh{margin:2px;padding:7px 10px;background:white;border:1px solid #cbd2dc;border-radius:6px;color:#29384b}
+.access-table button:hover,#users-refresh:hover{background:#eef2f6}
+.panel .list-toolbar,.panel .user-toolbar{gap:8px;align-items:center;flex-wrap:wrap}
+.panel .list-count{font-variant-numeric:tabular-nums;color:#596575}
+.panel .item{overflow-wrap:anywhere}.panel .item .actions{flex-wrap:wrap;gap:6px}
+.video-drop{border:1.5px dashed #a8b3c3;border-radius:9px;padding:14px;background:#fafbfd;cursor:pointer}
+.video-drop.over{background:#edf3ff;border-color:#597cab}.video-drop input{max-width:100%}
+@media(max-width:720px){#user-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.access-table{min-width:780px}}
+
+#users{max-width:100%;overflow-x:auto}
+.user-actions{display:inline-flex;flex-flow:row nowrap;align-items:center;gap:5px}
+.access-table .user-actions button{flex:none;white-space:nowrap;border-radius:6px;font-size:13px;line-height:18px;font-weight:600;margin:0;padding:6px 9px}
+.user-actions button:is([data-action=approve],[data-action=activate],[data-action=extend]){background:#edf3fc;border-color:#c4d7f3;color:#204b80}
+.user-actions button[data-action=delete]{background:#fff7f6;color:#902f30;border-color:#eed0ce}
+.user-actions button:focus-visible{outline:2px solid #285baa;outline-offset:2px}

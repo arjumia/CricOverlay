@@ -55,3 +55,9 @@
 #account-dialog[data-mode="signup"] .account-divider{margin:18px 0}
 #account-dialog[data-mode="signup"] .account-switch{margin-top:20px}
 @media(max-height:640px){#account-dialog[data-mode="signup"] .account-form{gap:8px}#account-dialog[data-mode="signup"] .account-subtitle{margin-bottom:11px}#account-dialog[data-mode="signup"] .account-divider{margin:10px 0}#account-dialog[data-mode="signup"] .account-switch{margin-top:12px}}
+#account-dialog[data-mode=signup]{width:min(480px,96vw);padding:16px 20px}
+#account-dialog[data-mode=signup] :is(.account-brand,.account-social,.account-subtitle){display:none}
+#account-dialog[data-mode=signup] .account-form{display:grid;gap:8px}
+#account-dialog[data-mode=signup] .account-field input{height:38px}
+#account-dialog[data-mode=signup] .account-switch{margin:8px 0 0}
+@media(min-width:420px),(max-height:560px){#account-dialog[data-mode=signup] .account-form{grid-template-columns:repeat(2,minmax(0,1fr))}#account-dialog[data-mode=signup] .account-form>:not(.account-field){grid-column:1/-1}}

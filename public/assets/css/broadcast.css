@@ -18,3 +18,28 @@
 [data-theme=cpl] .chart-line {stroke:#ffd234}
 [data-theme=cpl] #graphic[data-title="TEAM VS TEAM"] .line {background:#58ebf0;color:#211736;font-size:1.3em}
 [data-theme=cpl] #graphic[data-title="TEAM VS TEAM"] .line:last-child {background:#ffd02a}
+
+#frame .compact-strip{display:none}
+[data-theme=cpl] #frame{clip-path:none;right:2%;height:4.596vw}
+@media(max-aspect-ratio:1/1),(max-width:700px){
+ [data-theme=cpl] #frame:not([hidden]){display:grid;grid-template-columns:1fr 1fr;height:auto;aspect-ratio:auto;gap:1px;bottom:2vh}
+ [data-theme=cpl] #bar{display:none}
+ [data-theme=cpl] #frame .compact-strip{display:block;position:static;width:100%;height:auto;align-self:end}
+ [data-theme=cpl] #frame .compact-strip:nth-child(3){grid-column:1/-1;grid-row:1;justify-self:center;width:60%}
+ [data-theme=cpl] #graphic{bottom:calc(2vh + 19vw);max-height:calc(94vh - 19vw);width:92%;font-size:clamp(10px,2.2vw,17px)}
+ [data-theme=cpl] #graphic.profile{left:50%;width:72%}
+}
+@media(max-width:480px) and (orientation:portrait){
+ [data-theme=cpl] #frame:not([hidden]){grid-template-columns:1fr}
+ [data-theme=cpl] #graphic{bottom:calc(2vh + 38vw);max-height:calc(94vh - 38vw)}
+}
+
+#theme-two-bar{display:none}
+[data-theme=theme2] #frame{left:0;right:0;bottom:5.25%;width:100%;aspect-ratio:928/48;height:auto}
+[data-theme=theme2] #theme-two-bar{width:100%;height:auto;display:block}
+[data-theme=theme2] #bar{display:none}
+[data-theme=theme2] #graphic{bottom:calc(6.5vh + 5.18vw)}
+
+[data-theme=theme2] #graphic,[data-theme=theme2] #graphic *{font-family:Arial,sans-serif;font-weight:400}
+
+[data-theme=theme2] #graphic :is(h2,h3,.event-value){font-weight:600}
