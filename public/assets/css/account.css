@@ -1,0 +1,57 @@
+/* Account popups — isolated from the main site's layout. */
+#account-dialog{--account-accent:#ff9800;--account-ink:#101d34;--account-muted:#62758b;position:fixed;inset:0;margin:auto;width:min(448px,calc(100vw - 28px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:30px 32px 28px;border:1px solid #dce5ee;border-radius:17px;background:#fff;color:var(--account-ink);box-shadow:0 15px 28px #1422311a,0 4px 7px #1422310a;overflow:auto;line-height:1.4;overscroll-behavior:contain}
+#account-dialog::backdrop{background:radial-gradient(ellipse at 10% 0%,#fff8ed 0,transparent 55%),radial-gradient(ellipse at 90% 100%,#eef9f6 0,transparent 55%),#fff}
+#account-dialog [hidden]{display:none!important}
+#account-dialog #auth-close{position:absolute;right:12px;top:10px;width:28px;height:28px;padding:0;display:grid;place-items:center;background:transparent;border:0;border-radius:6px;color:#8492a3;font-size:23px;line-height:1}
+#account-dialog #auth-close:hover{background:#f0f4f8;color:#16283e}
+#account-dialog .account-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 16px;font-size:29px;line-height:1.15;white-space:nowrap}
+#account-dialog .account-brand>span:last-child,#account-dialog .account-brand b{font-weight:700!important;letter-spacing:-.8px!important}
+#account-dialog .account-brand b{color:var(--account-accent)}
+#account-dialog .account-logo-mark{width:44px;height:44px;flex:0 0 44px;border:1.5px solid #ffbd67;border-radius:50%;background:#fff;overflow:hidden;display:grid;place-items:center;box-shadow:0 2px 3px #18263915}
+#account-dialog .account-logo-mark img{width:100%;height:100%;object-fit:contain;padding:3px;border-radius:50%;display:block}
+#account-dialog h2{font-size:21px;line-height:1.25;text-align:center;margin:0 0 8px;color:var(--account-ink);font-weight:700!important;letter-spacing:.3px!important}
+#account-dialog .account-subtitle{font-size:12px;line-height:1.4;text-align:center;margin:0 0 24px;color:var(--account-muted)}
+#account-dialog .account-form{display:grid;gap:15px;margin:0}
+#account-dialog .account-field{display:grid;gap:6px;min-width:0}
+#account-dialog .account-field label{display:block;margin:0;font-size:12px;line-height:1.25;color:#263a54;font-weight:700!important;letter-spacing:.4px!important}
+#account-dialog .account-label-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#account-dialog .account-field input{width:100%;min-width:0;height:45px;padding:0 15px;margin:0;background:#f5f7fa;border:1px solid #c7d3e3;border-radius:8px;color:#172941;font-size:14px;outline:none;box-shadow:none}
+#account-dialog .account-field input::placeholder{color:#8390a2;opacity:1}
+#account-dialog .account-field input:focus{border-color:#ff9800;box-shadow:0 0 0 3px #ff98001c}
+#account-dialog .account-password-wrap{position:relative}
+#account-dialog .account-password-wrap input{padding-right:45px}
+#account-dialog #account-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:37px;height:37px;padding:8px;display:grid;place-items:center;background:none;border:0;color:#91a3ba;border-radius:6px}
+#account-dialog #account-eye svg{width:20px;height:20px}
+#account-dialog .account-check{display:flex;align-items:flex-start;gap:8px;margin:3px 0 2px;font-size:12px;color:#40536b;line-height:1.4}
+#account-dialog .account-check input{appearance:auto;accent-color:#ff9800;width:16px;height:16px;flex:0 0 16px;margin:0;padding:0;cursor:pointer}
+#account-dialog .account-check span{min-width:0}
+#account-dialog .account-link,#account-dialog .account-check a{border:0;background:none;padding:0;color:#c96000;font-size:inherit;line-height:inherit;font-weight:700!important;cursor:pointer;text-decoration:none}
+#account-dialog #account-forgot{font-size:12px}
+#account-dialog .account-link:hover,#account-dialog .account-check a:hover{text-decoration:underline}
+#account-dialog .account-submit{width:100%;height:44px;border:0;border-radius:8px;background:var(--account-accent);color:white;font-size:14px;font-weight:700!important;margin:5px 0 0;padding:0 12px;box-shadow:none}
+#account-dialog .account-submit:hover{background:#ed8800}
+#account-dialog .account-submit:disabled{opacity:.65;cursor:wait}
+#account-dialog #account-status{margin:0;padding:8px 10px;border-radius:6px;background:#fff3e7;color:#9b4500;font-size:12px;overflow-wrap:anywhere}
+#account-dialog #account-status[data-kind="success"]{background:#edf8f0;color:#226b3e}
+#account-dialog .account-divider{display:flex;align-items:center;gap:12px;color:#657b94;font-size:10px;line-height:1.3;margin:24px 0}
+#account-dialog .account-divider span{font-weight:700!important;white-space:nowrap}
+#account-dialog .account-divider:before,#account-dialog .account-divider:after{content:"";height:1px;background:#dce5ee;flex:1}
+#account-dialog .account-social-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#account-dialog .account-social-row button{height:38px;display:flex;align-items:center;justify-content:center;gap:8px;background:#f7f9fb;border:1px solid #dce5ee;border-radius:8px;color:#7b899c;font-size:12px;font-weight:700!important;cursor:not-allowed}
+#account-dialog .account-social-row svg{width:15px;height:15px}
+#account-dialog .account-google{color:#ef8478;font-size:18px;font-weight:700!important}
+#account-dialog .account-switch{text-align:center;margin:31px 0 0;color:var(--account-muted);font-size:12px;line-height:1.4}
+#account-dialog :focus-visible{outline:2px solid #df8100;outline-offset:2px}
+@media(max-height:780px){#account-dialog{padding:23px 30px 22px}#account-dialog .account-brand{margin-bottom:12px}#account-dialog .account-subtitle{margin-bottom:18px}#account-dialog .account-form{gap:12px}#account-dialog .account-divider{margin:18px 0}#account-dialog .account-switch{margin-top:23px}}
+@media(max-height:640px){#account-dialog{padding:15px 25px 16px}#account-dialog .account-brand{font-size:25px;margin-bottom:8px}#account-dialog .account-logo-mark{width:35px;height:35px;flex-basis:35px}#account-dialog h2{font-size:19px;margin-bottom:5px}#account-dialog .account-subtitle{margin-bottom:13px}#account-dialog .account-form{gap:9px}#account-dialog .account-field{gap:4px}#account-dialog .account-field input{height:38px}#account-dialog .account-submit{height:39px;margin-top:2px}#account-dialog .account-divider{margin:12px 0}#account-dialog .account-social-row button{height:34px}#account-dialog .account-switch{margin-top:15px}}
+@media(max-width:420px){#account-dialog{padding-inline:21px}#account-dialog .account-brand{font-size:26px}#account-dialog .account-check{font-size:11px}}
+
+/* Explicit account-only overrides; keep modal sizing independent of global dialog rules. */
+#account-dialog:not([open]){display:none!important}
+#account-dialog[open]{display:block!important;box-sizing:border-box;max-width:calc(100vw - 28px);min-width:0}
+#account-dialog,#account-dialog *{box-sizing:border-box}
+#account-dialog[data-mode="signup"] .account-form{gap:12px}
+#account-dialog[data-mode="signup"] .account-subtitle{margin-bottom:18px}
+#account-dialog[data-mode="signup"] .account-divider{margin:18px 0}
+#account-dialog[data-mode="signup"] .account-switch{margin-top:20px}
+@media(max-height:640px){#account-dialog[data-mode="signup"] .account-form{gap:8px}#account-dialog[data-mode="signup"] .account-subtitle{margin-bottom:11px}#account-dialog[data-mode="signup"] .account-divider{margin:10px 0}#account-dialog[data-mode="signup"] .account-switch{margin-top:12px}}
