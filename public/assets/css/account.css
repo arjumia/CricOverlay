@@ -61,3 +61,5 @@
 #account-dialog[data-mode=signup] .account-field input{height:38px}
 #account-dialog[data-mode=signup] .account-switch{margin:8px 0 0}
 @media(min-width:420px),(max-height:560px){#account-dialog[data-mode=signup] .account-form{grid-template-columns:repeat(2,minmax(0,1fr))}#account-dialog[data-mode=signup] .account-form>:not(.account-field){grid-column:1/-1}}
+
+#account-dialog[data-mode=signup] .account-form{grid-template-columns:minmax(0,1fr);gap:6px}

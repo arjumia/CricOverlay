@@ -24,7 +24,7 @@ function renderThemeTwo(svg, score, phase=0) {
  function node(parent,tag,attrs,text){
   const n=document.createElementNS(ns,tag);
   for(const [name,value] of Object.entries(attrs))n.setAttribute(name,value);
-  if(text!==undefined)n.textContent=text;
+  if(text!==undefined)n.textContent=String(text).toUpperCase();
   parent.appendChild(n);return n;
  }
  svg.replaceChildren();

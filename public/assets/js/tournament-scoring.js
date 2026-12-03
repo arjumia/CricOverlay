@@ -514,10 +514,20 @@ payload.inningsEnded=!!sc.ended;payload.boundaries=[sc.fours||0,sc.sixes||0];
 payload.target=sc.target||null;payload.chase=sc.target?[Math.max(0,sc.target-sc.runs),Math.max(0,m.overs*6-sc.balls)]:null;
 payload.jerseyColors=teamColors(liveTournament,m);payload.team1=m.team1;payload.team2=m.team2;payload.rate=sc.balls?(sc.runs*6/sc.balls).toFixed(2):'0.00';payload.inningsStarted=sc.started===true;payload.card=graphic&&graphicAllowed(graphic)?graphicData(graphic):null;payload.events=airEvents;payload.hidden=displayHidden;payload.scoreVisible=payload.inningsStarted&&scoreVisible;if(!payload.inningsStarted){for(const id of ids)if(id!=='live-versus')payload[id]='';payload.deliveries=[];payload.rate='';}return payload;}
 function broadcastStatus(message=''){$('live-broadcast-status').textContent=message}
-function refreshBroadcast(){
+const picker=$('active-overlay-theme');
+function showActiveThemes(){
+ const B=window.CricBroadcast,channels=B.available();
+ picker.replaceChildren(...channels.map(c=>new Option(c.theme.name,c.theme.id)));
+ if(!channels.length)picker.add(new Option('No active themes',''));
+ picker.disabled=!channels.length;picker.value=B.active()?.theme.id||'';
+ $('live-overlay').disabled=!channels.length;
+}
+picker.onchange=()=>{try{window.CricBroadcast.select(picker.value)}catch(e){broadcastStatus(e.message);showActiveThemes()}};
+window.CricBroadcast.ready.then(showActiveThemes);
+function refreshBroadcast(){showActiveThemes();
  const c=window.CricBroadcast.active();
  broadcastStatus(c?'':'Activate a theme to use the overlay.');
- if(liveData && c && location.hash==='#live-match' && c.match!==overlayKey())autoBroadcast();
+ if(liveData && c && location.hash==='#live-match' && window.CricBroadcast.available().some(channel=>channel.match!==overlayKey()))autoBroadcast();
 }
 window.addEventListener('cricoverlay:theme',refreshBroadcast);
 async function autoBroadcast(){

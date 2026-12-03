@@ -20,12 +20,14 @@ function expiry(db,u,t){
  return (t.id==='theme1'||t.price===0||grant(db,u.id,t.id)) ? u.overlay_until||0 : 0;
 }
 const themeAllowed=(db,u,t,time)=>u?.active&&t?.published&&expiry(db,u,t)>time;
-function themeClean(x){if(!obj(x))fail(400,'Invalid theme.');const name=txt(x.name,200),image=txt(x.image,2000000),price=x.price;if(!name||typeof price!=='number'||!Number.isFinite(price)||price<0||price>1000000)fail(400,'Invalid theme name or price.');if(image!=='assets/images/theme2-preview.webp'&&image!=='assets/images/cpl-preview.png'&&image!=='assets/images/reference-original.png'&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image)&&!/^https:\/\/[^\s]+$/.test(image))fail(400,'Upload valid preview image or HTTPS URL.');const list=a=>{if(!Array.isArray(a)||a.length>30)fail(400,'Invalid list.');return a.map(v=>txt(v,300))};return {name,image,price,description:txt(x.description,5000),features:list(x.features||[]),tags:list(x.tags||[]),published:!!x.published,renderer:'reference'}}
+function themeClean(x){if(!obj(x))fail(400,'Invalid theme.');const name=txt(x.name,200),image=txt(x.image,2000000),price=x.price;if(!name||typeof price!=='number'||!Number.isFinite(price)||price<0||price>1000000)fail(400,'Invalid theme name or price.');if(image&&image!=='assets/images/theme2-preview.webp'&&image!=='assets/images/cpl-preview.png'&&image!=='assets/images/reference-original.png'&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image)&&!/^https:\/\/[^\s]+$/.test(image))fail(400,'Upload valid preview image or HTTPS URL.');const list=a=>{if(!Array.isArray(a)||a.length>30)fail(400,'Invalid list.');return a.map(v=>txt(v,300))};return {name,image,price,description:txt(x.description,5000),features:list(x.features||[]),tags:list(x.tags||[]),published:!!x.published,renderer:'reference'}}
 const goodUrl=v=>{try{const u=new URL(v);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password}catch{return false}};
 const cleanInt=(x,max)=>Math.max(0,Math.min(max,Math.trunc(Number(x)||0)));
 function response(status,data,cookie){const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};if(cookie)headers['Set-Cookie']=cookie;return new Response(JSON.stringify(data),{status,headers})}
-const cookie=(token,maxAge,secure)=>`CRICSESSION=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure?'; Secure':''}`;
-const readToken=req=>{const m=(req.headers.get('cookie')||'').match(/(?:^|;\s*)CRICSESSION=([a-f0-9]{64})(?:;|$)/);return m?.[1]||''};
+const deviceSessionSeconds=365*86400;
+const cookie=(token,maxAge,secure,name)=>`${name}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure?'; Secure':''}`;
+function readToken(req,name){const value=(req.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1);return /^[a-f0-9]{64}$/.test(value||'')?value:''}
+
 // Single site-wide document. Conditional writes prevent lost updates across concurrent function invocations.
 export function makeHandler({store,env=process.env,clock=now,local=false}){return async function handle(req,context={}){try{
  const url=new URL(req.url), time=clock(), secure=!local||url.protocol==='https:';
@@ -45,7 +47,7 @@ export function makeHandler({store,env=process.env,clock=now,local=false}){retur
  if(req.headers.get('sec-fetch-site')==='cross-site')fail(403,'Cross-site request rejected.');
  if(!(req.headers.get('content-type')||'').toLowerCase().startsWith('application/json'))fail(415,'JSON required.');
  const raw=await req.text();if(Buffer.byteLength(raw)>3000000)fail(413,'Request too large.');let d;try{d=JSON.parse(raw)}catch{fail(400,'Invalid JSON.')}if(!obj(d))fail(400,'Invalid request.');
- const a=d.action,token=readToken(req),tokenKey=token?hash(token):'',ip=String(context.ip||'unknown');
+ const a=d.action,adminScope=d.sessionScope==='admin'||d.role==='admin'||(!d.sessionScope&&readToken(req,'CRICADMIN')&&!readToken(req,'CRICUSER')),cookieName=adminScope?'CRICADMIN':'CRICUSER',token=readToken(req,cookieName)||readToken(req,'CRICSESSION'),tokenKey=token?hash(token):'',ip=String(context.ip||'unknown');
  for(let attempt=0;attempt<8;attempt++){
   const record=await store.getWithMetadata('state',{type:'json',consistency:'strong'}),db=record?.data||initial();
   let dirty=false,result={},setCookie,status=200;
@@ -69,7 +71,13 @@ export function makeHandler({store,env=process.env,clock=now,local=false}){retur
    db.themes.cpl2026={id:'cpl2026',name:'CPL 2026',description:'Cyan and gold live cricket graphics',price:150,image:'assets/images/cpl-preview.png',published:true,features:['Score ribbon','Player profiles','Milestone cards'],tags:['Cricket','16:9'],renderer:'cpl'};
    mark();
   }
+  if(!db.iplPreviewReviewed){for(const t of vals(db.themes))if(/\bipl[\s_-]*2025\b/i.test(t.name+' '+(t.image||'').slice(0,300)))t.image='';db.iplPreviewReviewed=true;mark()}
   const session=get(db.sessions,tokenKey),current=get(db.users,session?.uid),logged=current?.active&&session.expires>time&&(current.epoch||0)===session.epoch?current:null;
+  if(logged && a!=='logout' && a!=='login' && a!=='admin-password' && session.expires-time<deviceSessionSeconds-86400){
+   session.expires=time+deviceSessionSeconds;
+   const name=readToken(req,cookieName)?cookieName:'CRICSESSION';
+   setCookie=cookie(token,deviceSessionSeconds,secure,name);mark();
+  }
   function auth(role='user'){if(!logged||logged.role!==role)fail(403,`Please sign in with an active ${role} account.`);return logged}
   function user(id){const u=get(db.users,id);if(!u||u.role!=='user')fail(404,'User not found.');return u}
   function ensureChannel(u,t){
@@ -82,7 +90,7 @@ export function makeHandler({store,env=process.env,clock=now,local=false}){retur
    return channel;
   }
   function dropSessions(uid){for(const [key,s] of Object.entries(db.sessions))if(s.uid===uid)delete db.sessions[key]}
-  function issue(u){if(tokenKey)delete db.sessions[tokenKey];for(const [key,s] of Object.entries(db.sessions))if(s.expires<=time)delete db.sessions[key];const value=hex(32),ttl=d.remember===true?604800:43200;db.sessions[hash(value)]={uid:u.id,epoch:u.epoch||0,expires:time+ttl};setCookie=cookie(value,ttl,secure);mark()}
+  function issue(u){if(tokenKey&&db.sessions[tokenKey]?.uid===u.id)delete db.sessions[tokenKey];for(const [key,s] of Object.entries(db.sessions))if(s.expires<=time)delete db.sessions[key];const value=hex(32),ttl=deviceSessionSeconds;db.sessions[hash(value)]={uid:u.id,epoch:u.epoch||0,expires:time+ttl};setCookie=cookie(value,ttl,secure,cookieName);mark()}
   function limit(key,max,seconds){for(const [k,v] of Object.entries(db.limits))if(v.until<=time)delete db.limits[k];const r=get(db.limits,key)||{count:0,until:time+seconds};if(r.count>=max)fail(429,'Too many attempts. Try again later.');r.count++;db.limits[key]=r;mark()}
   const theme=tid=>get(db.themes,tid);
   const adminEmail=String(env.CRIC_ADMIN_EMAIL||'').trim().toLowerCase();
@@ -108,9 +116,10 @@ export function makeHandler({store,env=process.env,clock=now,local=false}){retur
    case 'login':{const email=emailOf(d.email),pw=d.password,role=d.role==='admin'?'admin':'user';limit('login-ip:'+hash(ip),60,900);limit('login-email:'+hash(email),12,900);let u=vals(db.users).find(v=>v.email===email&&v.role===role);
     if(!u&&role==='admin'&&!vals(db.users).some(v=>v.role==='admin')&&email===adminEmail&&adminEmail&&typeof env.CRIC_ADMIN_PASSWORD==='string'&&env.CRIC_ADMIN_PASSWORD.length>=12&&safeEqual(pw,env.CRIC_ADMIN_PASSWORD)){if(vals(db.users).some(v=>v.email===email))fail(409,'Initial admin email is already registered.');password(pw);const id=hex(16);u={id,name:'Administrator',email,password:makeHash(pw),role:'admin',active:true,epoch:0};db.users[id]=u;mark()}
     if(!u||!checkHash(pw,u.password)){status=401;result={error:'Invalid email or password.'};break}if(!u.active){status=403;result={error:'This account is disabled.'};break}delete db.limits['login-email:'+hash(email)];issue(u);result={user:publicUser(u)};break}
-   case 'logout':if(tokenKey&&get(db.sessions,tokenKey)){delete db.sessions[tokenKey];mark()}setCookie=cookie('',0,secure);break;
+   case 'logout':if(tokenKey&&get(db.sessions,tokenKey)){delete db.sessions[tokenKey];mark()}setCookie=cookie('',0,secure,readToken(req,cookieName)?cookieName:'CRICSESSION');break;
    case 'catalog':result={themes:[db.themes.theme1,db.themes.theme2,...vals(db.themes).filter(t=>!['theme1','theme2'].includes(t.id))].filter(t=>t?.published)};break;
    case 'admin-list':{const u=auth('admin');result={themes:vals(db.themes),users:vals(db.users).filter(u=>u.role==='user').map(publicUser),grants:db.grants,orders:vals(db.orders),videos:vals(db.videos),web:db.web,tickets:vals(db.tickets),tournaments:db.tournaments,channels:db.channels,admin:publicUser(u)};break}
+   case 'remove-theme-image':{auth('admin');const t=theme(d.id);if(!t)fail(404,'Theme not found.');t.image='';mark();break}
    case 'save-theme':{auth('admin');const t=themeClean(d.theme);let id=d.theme.id||'';if(id&&!theme(id))fail(404,'Theme not found.');id=id||hex(12);db.themes[id]={...t,id};mark();break}
    case 'overlay-access':{auth('admin');const u=user(d.id),t=theme(d.theme??'theme1');
     if(!t)fail(404,'Theme not found.');
@@ -143,7 +152,8 @@ export function makeHandler({store,env=process.env,clock=now,local=false}){retur
     const channels=enabled?Object.fromEntries(Object.entries(get(db.channels,u.id)||{}).filter(([id])=>themeAllowed(db,u,theme(id),time))):{};
     result={channels,theme_expiry:u.theme_expiry,grants:Object.keys(get(db.grants,u.id)||{}).filter(k=>grant(db,u.id,k)),overlay_until:u.overlay_until||0,server_time:time};break}
    case 'activate':{const u=auth(),t=theme(d.theme);if(!allowed(u,time))fail(403,'Overlay access is inactive or expired. Contact admin.');if(!t?.published)fail(404,'Theme unavailable.');if(!themeAllowed(db,u,t,time))fail(403,'Ask admin to activate this theme.');result=ensureChannel(u,t);break}
-   case 'publish':{const u=auth(),t=theme(d.theme);if(!themeAllowed(db,u,t,time))fail(403,'Theme access unavailable.');const c=get(get(db.channels,u.id),t.id),r=get(db.scores,c?.id),match=txt(d.match,300);if(!c||c.id!==d.id||r?.owner!==u.id)fail(403,'Invalid channel.');if(!match||!obj(d.score)||Buffer.byteLength(JSON.stringify(d.score))>100000)fail(400,'Invalid score.');if(d.bind!==true&&c.match!==match)fail(409,'The active broadcast match changed.');r.score=d.score;r.match=match;r.revision++;c.match=match;c.updated=time;mark();result={revision:r.revision};break}
+   case 'publish':{const u=auth(),t=theme(d.theme);if(!themeAllowed(db,u,t,time))fail(403,'Theme access unavailable.');const c=get(get(db.channels,u.id),t.id),r=get(db.scores,c?.id),match=txt(d.match,300);if(!c||c.id!==d.id||r?.owner!==u.id)fail(403,'Invalid channel.');if(!match||!obj(d.score)||Buffer.byteLength(JSON.stringify(d.score))>100000)fail(400,'Invalid score.');if(d.bind!==true&&c.match!==match)fail(409,'The active broadcast match changed.');const targets=d.allActive===true?Object.keys(u.theme_expiry||{}).map(id=>theme(id)).filter(other=>other&&themeAllowed(db,u,other,time)).map(other=>ensureChannel(u,other)):[c];
+    for(const channel of targets){const output=db.scores[channel.id];output.score=d.score;output.match=match;output.revision++;channel.match=match;channel.updated=time}mark();result={revision:r.revision};break}
    case 'my-purchases':{const u=auth();result={orders:vals(db.orders).filter(o=>o.uid===u.id)};break}
    case 'purchase-request':{const u=auth(),t=theme(d.theme);if(!t?.published||t.price<=0)fail(400,'Paid theme unavailable.');if(d.amount!==undefined&&Number(d.amount)!==t.price)fail(409,'Theme price changed.');if(grant(db,u.id,t.id))fail(409,'Theme already granted.');if(vals(db.orders).some(o=>o.uid===u.id&&o.theme===t.id&&o.status==='pending'))fail(409,'A purchase request is already pending.');const id=hex(12);db.orders[id]={id,uid:u.id,theme:t.id,amount:t.price,reference:txt(d.reference,300),status:'pending',created:time};mark();result={message:'Request submitted. Contact admin to arrange payment.'};break}
    case 'order-decision':{auth('admin');const o=get(db.orders,d.id);if(!o||o.status!=='pending')fail(409,'Request is no longer pending.');if(!['approved','rejected'].includes(d.decision))fail(400,'Invalid decision.');if(d.decision==='approved'){if(!get(db.users,o.uid)?.active||!theme(o.theme))fail(409,'Activate user and verify theme first.');if(grant(db,o.uid,o.theme))fail(409,'Theme already granted.');if(d.days!==undefined){
@@ -162,7 +172,7 @@ export function makeHandler({store,env=process.env,clock=now,local=false}){retur
    case 'support-update':{auth('admin');const t=get(db.tickets,d.id);if(!t)fail(404,'Ticket not found.');t.reply=txt(d.reply,5000);t.status=d.closed?'closed':'open';mark();break}
    case 'tournament-summary':{const u=auth();if(!Array.isArray(d.rows)||d.rows.length>300)fail(400,'Too many tournaments.');const rows=d.rows.map(r=>{if(!obj(r))fail(400,'Invalid tournament.');return {id:txt(r.id,100),name:txt(r.name,300),location:txt(r.location,300),teams:cleanInt(r.teams,10000),matches:cleanInt(r.matches,100000)}});db.tournaments[u.id]={rows,updated:time};mark();break}
    case 'admin-profile':{const u=auth('admin'),name=txt(d.name,150);if(!name)fail(400,'Name required.');u.name=name;mark();break}
-   case 'admin-password':{const u=auth('admin');if(!checkHash(d.current,u.password))fail(403,'Current password is incorrect.');u.password=makeHash(password(d.password));u.epoch=(u.epoch||0)+1;dropSessions(u.id);setCookie=cookie('',0,secure);mark();break}
+   case 'admin-password':{const u=auth('admin');if(!checkHash(d.current,u.password))fail(403,'Current password is incorrect.');u.password=makeHash(password(d.password));u.epoch=(u.epoch||0)+1;dropSessions(u.id);setCookie=cookie('',0,secure,readToken(req,cookieName)?cookieName:'CRICSESSION');mark();break}
    default:fail(400,'Unknown action.');
   }
   if(!dirty)return response(status,result,setCookie);

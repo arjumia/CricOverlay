@@ -7,7 +7,7 @@ export default async function media(req){
  const store=getStore({name:'cricoverlay-v1',consistency:'strong'}),prefix='media/'+key+'/';
  if(req.method==='POST'){
   if(req.headers.get('origin')!==url.origin)return new Response(null,{status:403});
-  const session=await makeHandler({store})(new Request(url,{method:'POST',headers:{'Content-Type':'application/json',cookie:req.headers.get('cookie')||''},body:JSON.stringify({action:'session'})}));
+  const session=await makeHandler({store})(new Request(url,{method:'POST',headers:{'Content-Type':'application/json',cookie:req.headers.get('cookie')||''},body:JSON.stringify({action:'session',sessionScope:'admin'})}));
   if((await session.json()).user?.role!=='admin')return new Response(null,{status:403});
   const part=Number(url.searchParams.get('part')),size=Number(url.searchParams.get('size')),type=req.headers.get('content-type');
   if(!['video/mp4','video/webm'].includes(type)||!Number.isSafeInteger(size)||size<1||size>512*partSize||!Number.isInteger(part)||part<0||part>=Math.ceil(size/partSize))return new Response(null,{status:400});

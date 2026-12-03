@@ -43,3 +43,10 @@
 [data-theme=theme2] #graphic,[data-theme=theme2] #graphic *{font-family:Arial,sans-serif;font-weight:400}
 
 [data-theme=theme2] #graphic :is(h2,h3,.event-value){font-weight:600}
+
+/* Center a transparent 16:9 programme area inside the encoder browser source. */
+#broadcast-output{inset:auto;left:50%;top:50%;width:min(100vw,177.77778vh);height:min(56.25vw,100vh);transform:translate(-50%,-50%)}
+#broadcast-output[data-theme=cpl] #frame{height:auto;aspect-ratio:1671/80;bottom:3%}
+#broadcast-output[data-theme=cpl] #frame:not([hidden]){display:block}
+#broadcast-output[data-theme=cpl] #bar{display:block}
+#broadcast-output[data-theme=cpl] #frame .compact-strip{display:none}
