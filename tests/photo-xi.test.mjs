@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const src=readFileSync(new URL('../public/assets/js/tournament-scoring.js',import.meta.url),'utf8');
+const c=vm.createContext({allStages:t=>[t,...(t.extraStages||[])],squadPhotoPattern:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/});
+vm.runInContext(src.slice(src.indexOf('function photoXIData('),src.indexOf('function graphicData(')),c);
+test('Photo XI maps correct team, stage, venue, number and aligned photos',()=>{const photo='data:image/jpeg;base64,AAAA',m={id:'m',team1:'A',team2:'B',type:'Final',matchNumber:4};const t={name:'Cup',location:'Field',players:{A:['One',{name:'Two',photo}],B:[{name:'Three',photo:'invalid'}]},extraStages:[{stage:'Final',matches:[m]}]};const a=c.photoXIData(t,m,'PHO-TEAM 1',1),b=c.photoXIData(t,m,'PHO-TEAM 2',1);assert.equal(a.teamName,'A');assert.equal(a.stage,'Final');assert.equal(a.venue,'Field');assert.equal(a.matchNumber,4);assert.equal(a.players[1].photo,photo);assert.equal(b.teamName,'B');assert.equal(b.players[0].photo,'');t.players.B[0].name='Updated';assert.equal(c.photoXIData(t,m,'PHO-TEAM 2',1).players[0].name,'Updated')});
+test('XI caps at eleven and legacy match number follows saved order',()=>{const m={id:'m',team1:'A'},t={stage:'Group',matches:[{id:'earlier'},m],players:{A:['',...Array.from({length:13},(_,i)=>'P'+i)]}};const x=c.photoXIData(t,m,'PHO-TEAM 1',0);assert.equal(x.players.length,11);assert.equal(x.players[0].name,'P0');assert.equal(x.matchNumber,2)});
+const bsrc=readFileSync(new URL('../public/assets/js/broadcast-view.js',import.meta.url),'utf8');
+test('XI bridge updates team without duplicate messages and hides on other card',()=>{const sent=[],frame={contentWindow:{postMessage:m=>sent.push(m)},addEventListener(){}};const b=vm.createContext({$:()=>frame,location:{origin:'https://example.com'}});vm.runInContext(bsrc.slice(bsrc.indexOf('let photoXIState='),bsrc.indexOf('function renderCard(')),b);const a={title:'PHO-TEAM 1',photoXI:{teamName:'A'}};assert.equal(b.syncPhotoXI(a),true);b.syncPhotoXI(a);b.syncPhotoXI({title:'PHO-TEAM 2',photoXI:{teamName:'B'}});assert.equal(b.syncPhotoXI({title:'TEAM VS TEAM'}),false);assert.equal(sent.length,3);assert.equal(sent[1].data.teamName,'B');assert.equal(sent[2].data.visible,false)});

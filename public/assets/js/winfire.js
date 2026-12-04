@@ -1,0 +1,10 @@
+// Transparent, time-bounded broadcast fireworks. One playback per graphic token.
+const syncFireworks=(()=>{
+ const canvas=document.getElementById('winfire-canvas'),ctx=canvas.getContext('2d');
+ let key='',raf=0,particles=[],start=0,next=0,previous=0,expiry=0;
+ const colors=['#ffcf57','#ff5478','#52dfff','#b9ff73','#c995ff','#ffffff'];
+ function stop(){cancelAnimationFrame(raf);raf=0;particles=[];ctx.clearRect(0,0,canvas.width,canvas.height);canvas.hidden=true;}
+ function burst(){const x=canvas.width*(.12+Math.random()*.76),y=canvas.height*(.12+Math.random()*.70),color=colors[Math.floor(Math.random()*colors.length)];for(let i=0;i<75;i++){const a=i*Math.PI*2/75+Math.random()*.1,v=(.055+Math.random()*.17)*canvas.height;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,age:0,life:1.2+Math.random()*.8,color});}}
+ function frame(now){if(Date.now()>=expiry||document.getElementById('broadcast-output').hidden){stop();return;}const dt=Math.min(.05,(now-previous)/1000);previous=now;const elapsed=now-start;if(elapsed>=next&&Date.now()<expiry-1500){burst();next=elapsed+300+Math.random()*240;}ctx.clearRect(0,0,canvas.width,canvas.height);ctx.globalCompositeOperation='lighter';for(const p of particles){const x=p.x,y=p.y;p.age+=dt;p.vy+=canvas.height*.065*dt;p.vx*=Math.pow(.72,dt);p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.globalAlpha=Math.max(0,1-p.age/p.life);ctx.strokeStyle=p.color;ctx.lineWidth=Math.max(1,canvas.height*.002);ctx.beginPath();ctx.moveTo(x-p.vx*.025,y-p.vy*.025);ctx.lineTo(p.x,p.y);ctx.stroke();}particles=particles.filter(p=>p.age<p.life);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';raf=requestAnimationFrame(frame);}
+ return function(c){const active=c?.kind==='fireworks'&&Date.now()<c.expiresAt;const k=active?String(c.token):'';if(k!==key){stop();key=k;if(active){expiry=c.expiresAt;canvas.width=Math.max(1,canvas.clientWidth||innerWidth);canvas.height=Math.max(1,canvas.clientHeight||innerHeight);canvas.hidden=false;start=previous=performance.now();next=0;burst();burst();raf=requestAnimationFrame(frame);}}return !!active;};
+})();

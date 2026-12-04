@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CricOverlay | Target Card</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,Helvetica,sans-serif}
+svg{display:block;width:100%;height:100%}
+text{font-family:Arial,Helvetica,sans-serif}
+#card{opacity:0;transform:translateY(18px);transform-origin:960px 540px;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+#card.visible{opacity:1;transform:translateY(0)}
+.smallLabel{font-size:21px;letter-spacing:1.5px;fill:#FFBD78}
+.mainWhite{fill:#FFFFFF}
+.value{font-weight:400;fill:#FFFFFF}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Cricket target card">
+<defs>
+  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1B6844"/><stop offset="1" stop-color="#155B38"/>
+  </linearGradient>
+  <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#103E2B"/><stop offset="1" stop-color="#092F22"/>
+  </linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFD08D"/><stop offset="1" stop-color="#F5A94F"/>
+  </linearGradient>
+</defs>
+<g id="card">
+  <rect x="270" y="90" width="1380" height="845" rx="8" fill="url(#panel)" stroke="#FFBD78" stroke-width="3"/>
+
+  <!-- Responsive tournament header -->
+  <rect id="tournamentHeader" x="485" y="160" width="950" height="70" rx="5" fill="url(#deep)" stroke="#FFBD78" stroke-width="2"/>
+  <rect id="headerAccentLeft" x="485" y="160" width="9" height="70" fill="#FFBD78"/>
+  <rect id="headerAccentRight" x="1426" y="160" width="9" height="70" fill="#FFBD78"/>
+  <text id="tournament" x="960" y="207" text-anchor="middle" font-size="43" fill="#FFFFFF">CRICKET TOURNAMENT 2026</text>
+
+  <path id="venueLineLeft" d="M350 276H620" stroke="#FFBD78" stroke-width="2.5" fill="none"/>
+  <text id="venueStage" x="960" y="284" text-anchor="middle" font-size="27" fill="#FFFFFF">VENUE: —  |  GROUP STAGE</text>
+  <path id="venueLineRight" d="M1300 276H1570" stroke="#FFBD78" stroke-width="2.5" fill="none"/>
+
+  <!-- Teams -->
+  <rect x="365" y="335" width="535" height="100" rx="5" fill="url(#deep)" stroke="#FFBD78" stroke-width="2"/>
+  <rect x="1020" y="335" width="535" height="100" rx="5" fill="url(#deep)" stroke="#FFBD78" stroke-width="2"/>
+  <text id="teamAName" x="632" y="395" text-anchor="middle" font-size="38" fill="#FFFFFF">TEAM A</text>
+  <text id="teamBName" x="1287" y="395" text-anchor="middle" font-size="38" fill="#FFFFFF">TEAM B</text>
+  <text x="960" y="398" text-anchor="middle" font-size="36" font-weight="400" fill="#FFBD78">VS</text>
+
+  <!-- Main target panel -->
+  <rect x="430" y="485" width="1060" height="250" rx="10" fill="url(#deep)" stroke="#FFBD78" stroke-width="3"/>
+  <text x="960" y="540" text-anchor="middle" class="smallLabel" font-size="29">TARGET</text>
+  <text id="targetValue" x="960" y="665" text-anchor="middle" font-size="116" font-weight="400" fill="#FFFFFF">0</text>
+  <text id="targetMessage" x="960" y="710" text-anchor="middle" font-size="27" fill="#FFBD78">TARGET WILL BE SET AFTER 1ST INNINGS</text>
+
+  <!-- Single footer shape with separate divider lines -->
+  <g id="chaseStats">
+    <rect x="410" y="770" width="1100" height="112" rx="10" fill="url(#deep)" stroke="#FFBD78" stroke-width="2.5"/>
+    <path d="M777 788V864 M1143 788V864" stroke="#FFBD78" stroke-width="2.5" fill="none"/>
+    <text id="currentScoreLabel" x="593" y="835" text-anchor="middle" class="value" font-size="25">CURRENT SCORE: 0/0</text>
+    <text id="runsRequiredLabel" x="960" y="835" text-anchor="middle" class="value" font-size="25">RUNS REQUIRED: 0</text>
+    <text id="oversLeftLabel" x="1327" y="835" text-anchor="middle" class="value" font-size="25">OVERS LEFT: 20.0</text>
+  </g>
+</g>
+</svg>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const storageKey=params.get('storageKey')||'cricoverlay.targetCard';
+const DEFAULT_OVERS=20;
+const makeDefaults=()=>({
+  tournamentName:'CRICKET TOURNAMENT 2026',
+  venue:'—',
+  stage:'GROUP STAGE',
+  maxOvers:DEFAULT_OVERS,
+  innings:1,
+  firstInningsTeam:'TEAM A',
+  teamA:{name:'TEAM A',score:0,wickets:0,overs:0},
+  teamB:{name:'TEAM B',score:0,wickets:0,overs:0},
+  target:0,result:''
+});
+let state=makeDefaults();
+let ready=false;
+let visible=!['0','false'].includes(params.get('visible'));
+
+const n=v=>Number.isFinite(Number(v))?Number(v):0;
+function setText(id,value){$(id).textContent=String(value??'').toUpperCase();}
+function ballsFromOvers(overs){
+  const whole=Math.floor(Math.max(0,n(overs)));
+  const fraction=Math.round((Math.max(0,n(overs))-whole)*10);
+  return whole*6+Math.max(0,Math.min(6,fraction));
+}
+function oversText(balls){
+  return `${Math.floor(balls/6)}.${balls%6}`;
+}
+function fitHeader(){
+  const title=$('tournament');
+  const header=$('tournamentHeader');
+  const left=$('headerAccentLeft');
+  const right=$('headerAccentRight');
+  title.setAttribute('font-size','43');
+  const maxWidth=1336,padding=58;
+  let width=title.getComputedTextLength();
+  if(width+padding*2>maxWidth){
+    title.setAttribute('font-size',String(Math.max(22,43*maxWidth/(width+padding*2))));
+    width=title.getComputedTextLength();
+  }
+  const shapeWidth=Math.min(maxWidth,Math.ceil(width+padding*2));
+  const x=960-shapeWidth/2;
+  header.setAttribute('x',x);header.setAttribute('width',shapeWidth);
+  left.setAttribute('x',x);right.setAttribute('x',x+shapeWidth-9);
+}
+function render(){
+  const a=state.teamA||{},b=state.teamB||{};
+  const inn=Math.max(1,n(state.innings)||1);
+  const configuredOvers=n(state.maxOvers);
+  const maxOvers=configuredOvers>0?configuredOvers:DEFAULT_OVERS;
+  const firstName=String(state.firstInningsTeam||a.name||'TEAM A');
+  const firstIsA=firstName.toLowerCase()==String(a.name||'TEAM A').toLowerCase()||firstName.toLowerCase()==='teama';
+  const firstTeam=firstIsA?a:b;
+  const chaseTeam=firstIsA?b:a;
+  const firstTeamName=firstTeam.name||firstName;
+  const chaseTeamName=chaseTeam.name||(firstIsA?'TEAM B':'TEAM A');
+
+  setText('tournament',state.tournamentName||'CRICKET TOURNAMENT 2026');
+  fitHeader();
+  setText('venueStage',`VENUE: ${state.venue||'—'}  |  ${state.stage||'GROUP STAGE'}`);
+  const venueWidth=$('venueStage').getComputedTextLength();
+  const venueLeft=960-venueWidth/2,venueRight=960+venueWidth/2;
+  $('venueLineLeft').setAttribute('d',`M${Math.max(300,venueLeft-270)} 276H${venueLeft-28}`);
+  $('venueLineRight').setAttribute('d',`M${venueRight+28} 276H${Math.min(1620,venueRight+270)}`);
+
+  setText('teamAName',a.name||'TEAM A');
+  setText('teamBName',b.name||'TEAM B');
+
+  const firstScore=n(firstTeam.score);
+  const calculatedTarget=firstScore+1;
+  const target=n(state.target)>0?n(state.target):calculatedTarget;
+  const chaseScore=n(chaseTeam.score);
+  const needed=Math.max(0,target-chaseScore);
+  const ballsUsed=ballsFromOvers(chaseTeam.overs);
+  const totalBalls=maxOvers*6;
+  const ballsLeft=Math.max(0,totalBalls-ballsUsed);
+  const oversLeft=oversText(ballsLeft);
+
+  if(inn>=2){
+    setText('targetValue',target);
+    setText('targetMessage',state.result||(needed===0?`${chaseTeamName} HAVE WON THE MATCH`:`${chaseTeamName} NEED ${needed} RUNS TO WIN`));
+    setText('currentScoreLabel',`CURRENT SCORE: ${chaseScore}/${n(chaseTeam.wickets)}`);
+    setText('runsRequiredLabel',`RUNS REQUIRED: ${needed}`);
+    setText('oversLeftLabel',`OVERS LEFT: ${oversLeft}`);
+  }else{
+    setText('targetValue',0);
+    setText('targetMessage','TARGET WILL BE SET AFTER 1ST INNINGS');
+    setText('currentScoreLabel',`CURRENT SCORE: ${n(firstTeam.score)}/${n(firstTeam.wickets)}`);
+    setText('runsRequiredLabel','RUNS REQUIRED: —');
+    setText('oversLeftLabel',`OVERS LEFT: ${oversText(Math.max(0,totalBalls-ballsFromOvers(firstTeam.overs)))}`);
+  }
+}
+function setVisible(v){
+  visible=!!v;
+  if(ready)$('card').classList.toggle('visible',visible);
+}
+window.showOverlay=()=>setVisible(true);
+window.hideOverlay=()=>setVisible(false);
+window.updateOverlay=function(data){
+  if(!data||typeof data!=='object'||Array.isArray(data))return;
+  if(data.tournamentName!=null||data.tournament!=null)state.tournamentName=data.tournamentName??data.tournament;
+  if(data.venue!=null||data.venueName!=null||data.ground!=null)state.venue=data.venue??data.venueName??data.ground;
+  if(data.stage!=null||data.matchStage!=null||data.round!=null)state.stage=data.stage??data.matchStage??data.round;
+  if(data.maxOvers!=null||data.oversLimit!=null)state.maxOvers=data.maxOvers??data.oversLimit;
+  if(data.innings!=null||data.currentInnings!=null||data.inningsNumber!=null)state.innings=data.innings??data.currentInnings??data.inningsNumber;
+  if(data.result!=null)state.result=data.result;
+  if(data.target!=null||data.targetRuns!=null)state.target=data.target??data.targetRuns;
+  if(data.firstInningsTeam!=null||data.firstBattingTeam!=null)state.firstInningsTeam=data.firstInningsTeam??data.firstBattingTeam;
+
+  const teams=data.teams??data.teamData;
+  if(Array.isArray(teams)){
+    if(teams[0])state.teamA={...state.teamA,...teams[0],name:teams[0].name??teams[0].teamName??state.teamA.name};
+    if(teams[1])state.teamB={...state.teamB,...teams[1],name:teams[1].name??teams[1].teamName??state.teamB.name};
+  }
+  if(data.teamA&&typeof data.teamA==='object')state.teamA={...state.teamA,...data.teamA,name:data.teamA.name??data.teamA.teamName??state.teamA.name};
+  if(data.teamB&&typeof data.teamB==='object')state.teamB={...state.teamB,...data.teamB,name:data.teamB.name??data.teamB.teamName??state.teamB.name};
+
+  const command=String(data.command??data.action??'').toLowerCase();
+  if(['in','show','on','enter'].includes(command))showOverlay();
+  else if(['out','hide','off','exit'].includes(command))hideOverlay();
+  else if(typeof data.visible==='boolean')setVisible(data.visible);
+  render();
+};
+window.resetOverlay=()=>{state=makeDefaults();render();};
+
+function readStorage(){
+  if(params.get('live')==='1')return;
+  try{const raw=localStorage.getItem(storageKey);if(raw)updateOverlay(JSON.parse(raw));}
+  catch(e){console.warn('Target card storage data invalid',e);}
+}
+window.addEventListener('storage',e=>{if(e.key===storageKey)readStorage();});
+try{if(params.get('live')==='1')throw Error('Parent messages only');const channel=new BroadcastChannel(storageKey);channel.onmessage=e=>updateOverlay(e.data);}catch(e){}
+window.addEventListener('message',e=>{
+  if(e.origin!==(params.get('origin')||location.origin))return;
+  if(e.data?.type==='CRICOVERLAY_TARGET_CARD')updateOverlay(e.data.data);
+  else if(e.data?.type==='CRICOVERLAY_TARGET_CARD_SHOW')showOverlay();
+  else if(e.data?.type==='CRICOVERLAY_TARGET_CARD_HIDE')hideOverlay();
+});
+
+render();readStorage();
+requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;setVisible(visible);}));
+window.addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()==='i')showOverlay();
+  if(e.key.toLowerCase()==='o')hideOverlay();
+});
+const endpoint=params.get('dataUrl');
+if(endpoint){
+  async function poll(){
+    try{const response=await fetch(endpoint,{cache:'no-store'});if(!response.ok)throw Error(response.status);updateOverlay(await response.json());}
+    catch(error){console.warn('Target card live data unavailable',error);}
+    finally{setTimeout(poll,1000);}
+  }
+  poll();
+}
+</script>
+</body>
+</html>

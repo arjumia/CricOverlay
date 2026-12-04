@@ -6,6 +6,7 @@ function themeTwoScore(data){
 }
 // The 928 × 48 layout follows the supplied lower-third artwork.
 function themeTwoMessages(s){
+ if(s.card?.kind==='scoreboard-info'&&s.card.message)return [s.card.message];
  if(s.inningsStarted===false)return ['WAITING FOR FIRST BALL',...(s.preMatch||[])];
  const lines=[],chase=s.chase;
  if(s.inningsEnded)lines.push(s.target&&chase?.[0]===0?'TARGET REACHED':'INNINGS COMPLETE');
@@ -16,6 +17,8 @@ function themeTwoMessages(s){
   if(balls>0)lines.push('RRR: '+(runs*6/balls).toFixed(2));
  }
  lines.push('CRR: '+(s.rate||'0.00'));
+ if(s.info?.EXTRA)lines.push(s.info.EXTRA);
+ if(s.info?.WINFIRE&&s.inningsEnded)lines.push(s.info.WINFIRE);
  if(s.boundaries)lines.push('FOURS: '+s.boundaries[0]+' · SIXES: '+s.boundaries[1]);
  return [...new Set([...lines,...(s.ticker||[]).filter(t=>t&&!/^(CURRENT RUN RATE|CRR:)/i.test(t))])];
 }
@@ -28,8 +31,9 @@ function renderThemeTwo(svg, score, phase=0) {
   parent.appendChild(n);return n;
  }
  svg.replaceChildren();
- const defs=node(svg,'defs',{});
- for(const [id,base,light] of [['bat','#152e67','#234785'],['mid','#dadbd4','#f1f0e9'],['bowl','#940f1f','#b6232b']]){
+ const defs=node(svg,'defs',{});const reverse=score.batting===score.team2;const custom=i=>score.customTeamColors&&/^#[0-9a-f]{6}$/i.test(score.jerseyColors?.[i]||'')?score.jerseyColors[i]:null;
+ const contrast=(hex,fallback)=>{if(!hex)return fallback;const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?'#111':'#fff'};const batInk=contrast(custom(reverse?1:0),'#fff'),bowlInk=contrast(custom(reverse?0:1),'#fff');
+ for(const [id,base,light] of [['bat',custom(reverse?1:0)||'#152e67','#234785'],['mid','#dadbd4','#f1f0e9'],['bowl',custom(reverse?0:1)||'#940f1f','#b6232b']]){
   const p=node(defs,'pattern',{id:'t2-'+id,width:28,height:28,patternUnits:'userSpaceOnUse'});
   node(p,'rect',{width:28,height:28,fill:base});
   node(p,'path',{d:'M-14 0L14 28L42 0 M0 0L28 28 M0 28L28 0',fill:'none',stroke:light,'stroke-width':1.3,opacity:.56});
@@ -40,13 +44,13 @@ function renderThemeTwo(svg, score, phase=0) {
   const n=node(svg,'text',{x:anchor==='start'?x:x+w/2,y,fill,'text-anchor':anchor,'font-family':'Arial, sans-serif','font-weight':size>=14?600:400,'font-size':size},String(value??''));
   if(n.getComputedTextLength()>w){n.setAttribute('textLength',w);n.setAttribute('lengthAdjust','spacingAndGlyphs')}return n;
  }
- function team(value,x){const words=String(value||'').toUpperCase().split(/\s+/);const cut=Math.ceil(words.length/2);
-  label(words.slice(0,cut).join(' '),x,words.length>1?23:28,76,10);if(words.length>1)label(words.slice(cut).join(' '),x,35,76,10)}
- team(score.batting||score.team1,2);team(score.bowling||score.team2,849);
- label(score['live-total'],84,25,112,23,'#ffd143');label('OVERS '+String(score['live-overs']||'').split('/')[0].trim(),84,40,112,11,'#e7eaf3');
+ function team(value,x,ink){const words=String(value||'').toUpperCase().split(/\s+/);const cut=Math.ceil(words.length/2);
+  label(words.slice(0,cut).join(' '),x,words.length>1?23:28,76,10,ink);if(words.length>1)label(words.slice(cut).join(' '),x,35,76,10,ink)}
+ team(score.batting||score.team1,2,batInk);team(score.bowling||score.team2,849,bowlInk);
+ label(score['live-total'],84,25,112,23,custom(reverse?1:0)?batInk:'#ffd143');label('OVERS '+String(score['live-overs']||'').split('/')[0].trim(),84,40,112,11,custom(reverse?1:0)?batInk:'#e7eaf3');
  for(const [i,y] of [[1,18],[2,40]]){
   const [runs,balls]=String(score['live-bat'+i+'stat']||'0 0').trim().split(/\s+/);
-  label(String(score['live-bat'+i]||'').toUpperCase(),216,y,163,14,'white','start');label(runs,381,y,27,15);label(balls,409,y,17,11,'#dbe4f3');
+  label(String(score['live-bat'+i]||'').toUpperCase(),216,y,163,14,batInk,'start');label(runs,381,y,27,15,batInk);label(balls,409,y,17,11,custom(reverse?1:0)?batInk:'#dbe4f3');
  }
  node(svg,'path',{d:'M204 9l7 5-7 5z',fill:'#ffcc35'});
  const messages=themeTwoMessages(score);
@@ -62,9 +66,9 @@ function renderThemeTwo(svg, score, phase=0) {
 
  if(phase){const motion=node(mid,'animate',{attributeName:'opacity',from:0,to:1,dur:'.38s',fill:'freeze'});motion.beginElement?.()}
 
- label(String(score['live-bowl']||'').toUpperCase(),613,18,147,15,'white','start');
+ label(String(score['live-bowl']||'').toUpperCase(),613,18,147,15,bowlInk,'start');
  const [fig,overs]=String(score['live-bowlstat']||'0-0 0.0').trim().split(/\s+/);
- label(fig,764,18,46,16);label('('+overs+')',810,18,32,11);
+ label(fig,764,18,46,16,bowlInk);label('('+overs+')',810,18,32,11,bowlInk);
  (score.deliveries||[]).filter(Boolean).slice(-8).forEach((ball,i)=>{
   const cx=623+23*i;node(svg,'circle',{cx,cy:35,r:9.5,fill:ball==='W'?'#841321':'#2375cb',stroke:'#ffffff66','stroke-width':.7});label(ball,cx-8,39,16,12);
  });

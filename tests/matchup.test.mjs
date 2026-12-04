@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const source=readFileSync(new URL('../public/assets/js/tournament-scoring.js',import.meta.url),'utf8');
+const c=vm.createContext({squadPhotoPattern:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/});
+vm.runInContext(source.slice(source.indexOf('function matchupData('),source.indexOf('function photoXIData(')),c);
+test('Matchup maps selected teams, captain portraits and saved toss',()=>{const photo='data:image/jpeg;base64,AAAA';const t={name:'Cup',players:{A:[{flags:['VC'],photo:'wrong'},{flags:['C'],photo}],B:[{flags:['C'],photo:'invalid'}]}};const m={team1:'B',team2:'A',scoring:{winner:'A',decision:'Bowl'}};assert.deepEqual(JSON.parse(JSON.stringify(c.matchupData(t,m))),{tournamentName:'Cup',team1Name:'B',team2Name:'A',team1Photo:'',team2Photo:photo,tossWinner:'A',tossDecision:'Bowl'});});
+test('No toss or captain is not fabricated',()=>{const x=c.matchupData({name:'Cup'},{team1:'A',team2:'B'});assert.equal(x.tossWinner,'');assert.equal(x.team1Photo,'');assert.equal(x.tossDecision,'')});
+const broadcast=readFileSync(new URL('../public/assets/js/broadcast-view.js',import.meta.url),'utf8');
+test('Matchup bridge sends show/update/hide without restarting unchanged state',()=>{const sent=[];const frame={contentWindow:{postMessage:m=>sent.push(m)},addEventListener(){}};const b=vm.createContext({$:()=>frame,location:{origin:'https://example.com'}});vm.runInContext(broadcast.slice(broadcast.indexOf('let matchupState='),broadcast.indexOf('let photoXIState=')),b);b.syncMatchup({title:'TEAM VS TEAM',matchup:{team1Name:'A'}});b.syncMatchup({title:'TEAM VS TEAM',matchup:{team1Name:'A'}});b.syncMatchup(null);assert.equal(sent.length,2);assert.equal(sent[0].data.visible,true);assert.equal(sent[1].data.visible,false)});

@@ -416,7 +416,7 @@ button:focus-visible,a.btn:focus-visible{text-decoration:underline;text-underlin
 #live-match-page .live-wrap{width:78.2%;max-width:1400px;margin:0 auto}
 #live-match-page button{font-weight:700!important;line-height:1.15;min-height:0;box-shadow:none!important;text-decoration:none!important;transform:none!important;letter-spacing:0;border:1px solid #ffffff16;padding:10px 13px;font-size:11px;background:#1768cc;color:#fff;border-radius:22px}
 #live-match-page button:disabled{opacity:1;cursor:not-allowed}
-#live-match-page .live-red,#live-match-page #live-main-actions button:nth-child(4),#live-match-page #live-secondary-actions button:nth-child(4){background:#ed2134}
+#live-match-page .live-red,#live-match-page #live-main-actions button[data-graphic="MATCH SUMMARY"],#live-match-page #live-secondary-actions button:nth-child(3){background:#ed2134}
 #live-match-page .live-green{background:#0ba75a}#live-match-page .live-orange{background:#ff7900}#live-match-page .live-yellow{background:#ffd41d;color:#111}#live-match-page .live-cyan{background:#08a9d9;color:#07141b}
 #live-match-page .live-top{margin:0 0 12px;height:20px}#live-match-page .live-top small{font-size:8px;font-weight:700!important;padding:3px 6px;border-radius:0 0 4px 0}#live-match-page .live-top button{font-size:9px;padding:4px 10px;background:#fff;color:#15233a}
 #live-match-page .live-versus{font-size:12px;font-weight:700!important;line-height:22px;padding:0;margin:0 0 8px;border-radius:6px}
@@ -428,9 +428,9 @@ button:focus-visible,a.btn:focus-visible{text-decoration:underline;text-underlin
 #live-match-page #live-setup[hidden]{display:none!important}#live-match-page #live-setup{padding:8px;max-width:100%}
 #live-match-page .live-score{grid-template-columns:2fr 1.04fr 2fr;gap:6px;margin:15px 0 12px}#live-match-page .live-score>div{min-height:69px;padding:8px 9px;background:#a01919;font-size:15px}#live-match-page .live-score>div:nth-child(2){background:#193b89;padding:6px}
 #live-match-page .live-score b,#live-match-page .live-score strong,#live-match-page #live-fours,#live-match-page #live-sixes{font-weight:700!important}#live-match-page .live-score .live-batter{display:flex;justify-content:space-between;gap:8px;margin:5px 0}#live-match-page .live-score strong{font-size:24px}#live-match-page #live-overs{font-size:12px}#live-match-page .live-score hr{border-color:#b6b451;margin:4px 0}#live-match-page .live-score span{margin:2px 0}
-#live-match-page .live-row{gap:8px;margin:9px 0}#live-match-page #live-main-actions{margin:0 0 9px}#live-match-page #live-secondary-actions{margin:0 0 18px}#live-match-page #live-secondary-actions button:last-child{font-size:9px}#live-match-page #live-send{padding:7px 15px;font-size:10px}
+#live-match-page .live-row{gap:8px;margin:9px 0}#live-match-page #live-main-actions{margin:0 0 9px}#live-match-page #live-secondary-actions{margin:0 0 18px}#live-match-page #live-secondary-actions button:nth-child(4){font-size:9px}#live-match-page #live-send{padding:7px 15px;font-size:10px}
 #live-match-page .live-extras{gap:15px;margin:8px 0 10px}#live-match-page .live-extras label{display:flex;align-items:center;gap:4px;font-size:14px}#live-match-page input[type=checkbox]{width:13px;height:13px;margin:0;accent-color:#ffd329}#live-match-page .live-extras select{font-size:10px;padding:1px 3px;border-radius:0}
-#live-match-page .live-runs button{width:37px;height:37px;font-size:15px}#live-match-page .live-runs button:nth-last-child(2){background:#5b6e89;font-size:10px;white-space:normal;line-height:1}#live-match-page .live-runs button:last-child{width:62px;border-radius:22px;background:#10b987;color:#081f1b;font-size:11px}
+#live-match-page .live-runs button{width:37px;height:37px;font-size:15px}#live-match-page .live-runs button.live-more-run{background:#5b6e89;font-size:10px;white-space:normal;line-height:1}
 #live-match-page #live-profiles{margin:8px 0 0}#live-match-page .live-status:empty{display:none}#live-match-page .live-status:not(:empty){margin-top:8px}
 #live-match-page .live-section{padding:8px;margin:24px 0 0;border-color:#30343a;border-radius:5px}#live-match-page .live-section .live-row{margin:0;gap:8px}#live-match-page .live-section button{border-radius:7px;padding:6px 12px}#live-match-page #live-player{width:158px;font-size:11px;padding:5px 9px}#live-match-page .live-section+ .live-row button{font-size:10px;padding:7px 14px}
 #live-match-page .live-graphics{padding:0;margin:12px 0 0}#live-match-page .live-graphics>.live-row{padding:8px;border-bottom:1px solid #30343a}#live-match-page .live-graphics label{font-size:8px;color:white;display:flex;align-items:center;gap:5px;margin:0 5px}#live-match-page .live-graphics label input{width:10px;height:10px}#live-match-page .live-graphics button{border-radius:3px;font-size:8px;padding:7px 14px}#live-match-page #live-graphics{padding:14px 8px 13px}#live-match-page #live-graphics .live-row{margin:0 0 10px;gap:8px}#live-match-page #live-graphics .live-row:last-child{margin:0}
@@ -972,3 +972,37 @@ button:focus-visible,a.btn:focus-visible{text-decoration:underline;text-underlin
 #team-color-form{display:grid;gap:12px}#team-color-form h2,#team-color-form p{margin:0}
 #team-color-form label{display:grid;gap:4px}#team-color-form select{width:100%;padding:7px}
 #team-color-form input{width:100%;height:38px}#team-color-form button{padding:7px 12px;cursor:pointer}
+
+/* New controls use the original live-reference-layout visual language. */
+#live-match-page #live-display-actions{padding:8px;border:1px solid #30343a;border-radius:5px;margin:12px 0 9px}
+#live-match-page #live-display-actions button{border-radius:3px;font-size:8px;padding:7px 14px}
+#live-match-page #live-display-actions label{font-size:8px;color:white;display:flex;align-items:center;gap:5px;margin:0 5px}
+#live-match-page #live-display-actions label input{width:10px;height:10px}
+#live-match-page #live-text-controls input{flex:1;min-width:120px;max-width:420px;font:11px Arial;color:#111;background:#fff;border:1px solid #ddd;border-radius:4px;padding:7px 9px}
+#live-match-page #live-leaders button{font-size:10px;padding:7px 14px}
+#live-match-page #live-media-controls{padding:8px;border:1px solid #30343a;border-radius:5px;margin:12px 0 9px}
+#live-match-page .live-drop{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:5px;border:1px dashed #53647b;border-radius:4px;padding:8px;font:10px Arial;color:#fff;max-width:100%}
+#live-match-page .live-drop input{max-width:210px;font:10px Arial;color:#fff}
+#live-match-page #live-final-actions{margin:9px 0}
+
+/* Active broadcast controls: preserve original dimensions and layout. */
+#live-match-page button[aria-pressed="true"]{background:#d92135!important;color:#fff!important;border-color:#d92135!important;outline:none!important;}
+
+/* Player selection: selected name preview, separate SAVE and CANCEL. */
+
+#live-match-dialog .lm-selected-player{margin:4px 0 10px;padding:10px 12px;border:1px solid #d5e0d7;border-radius:6px;text-align:center;font-weight:600;overflow-wrap:anywhere;color:inherit;}
+#live-match-dialog .lm-selected-player[hidden]{display:none!important}
+#live-match-dialog .lm-actions>.lm-confirm:disabled{opacity:.5;cursor:not-allowed}
+
+/* Selected bowler figures, shared by manual and automatic pickers. */
+#live-match-dialog .lm-picker-bowling-stats{padding:10px;border:1px solid #d5e0d7;border-radius:8px;background:#edf6ef;color:#142e47;text-align:center;}
+#live-match-dialog .lm-picker-bowling-stats[hidden]{display:none!important;}
+#live-match-dialog .lm-picker-bowling-stats h3{font:600 13px Arial;margin:0 0 8px;}
+#live-match-dialog .lm-picker-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
+#live-match-dialog .lm-picker-stat{display:grid;gap:5px;padding:8px 2px;border-radius:5px;background:#fff;min-width:0;}
+#live-match-dialog .lm-picker-stat span{font:600 9px Arial;}
+#live-match-dialog .lm-picker-stat strong{font:600 15px Arial;}
+
+#live-match-page #live-text-controls input{font-family:Kalpurush,"Noto Sans Bengali",Arial,sans-serif;font-size:14px;text-transform:none}
+
+.lm-decision[aria-pressed="true"]{background:#d92135!important;color:#fff!important;border-color:#d92135!important}

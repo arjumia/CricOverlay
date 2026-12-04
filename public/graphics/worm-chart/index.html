@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CricOverlay | Worm Chart</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,Helvetica,sans-serif}
+svg{display:block;width:100%;height:100%}
+text{font-family:Arial,Helvetica,sans-serif;font-weight:400}
+#card{opacity:0;transform:translateY(18px);transform-origin:960px 540px;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+#card.visible{opacity:1;transform:translateY(0)}
+.gridline{stroke:#B8D0C0;stroke-opacity:.23;stroke-width:1.5}
+.axis{stroke:#FFBD78;stroke-width:2}
+.teamA{fill:none;stroke:#FFBD78;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.teamB{fill:none;stroke:#F4F7F4;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14 7}
+.pointA{fill:#FFBD78;stroke:#092F22;stroke-width:3}
+.pointB{fill:#F4F7F4;stroke:#092F22;stroke-width:3}
+.wicketA{fill:#FF7A59;stroke:#FFFFFF;stroke-width:2.5}
+.wicketB{fill:#FF7A59;stroke:#FFFFFF;stroke-width:2.5}
+.wicketLabel{font-size:17px;font-weight:700;fill:#FFFFFF;paint-order:stroke;stroke:#092F22;stroke-width:4px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cricket worm chart">
+<defs>
+  <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1B6844"/><stop offset="1" stop-color="#155B38"/>
+  </linearGradient>
+  <linearGradient id="headerBg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#103E2B"/><stop offset="1" stop-color="#092F22"/>
+  </linearGradient>
+</defs>
+<g id="card">
+  <rect x="270" y="90" width="1380" height="845" rx="5" fill="url(#cardBg)" stroke="#FFBD78" stroke-width="3"/>
+  <rect id="tournamentHeader" x="485" y="165" width="950" height="66" rx="4" fill="url(#headerBg)" stroke="#FFBD78" stroke-width="2"/>
+  <rect id="headerAccentLeft" x="485" y="165" width="9" height="66" fill="#FFBD78"/>
+  <rect id="headerAccentRight" x="1426" y="165" width="9" height="66" fill="#FFBD78"/>
+  <text id="tournament" x="960" y="209" text-anchor="middle" font-size="43" fill="#FFFFFF">CRICKET TOURNAMENT 2026</text>
+  <path id="venueLineLeft" d="M420 273H650" stroke="#FFBD78" stroke-width="2" fill="none"/>
+  <text id="venueStage" x="960" y="282" text-anchor="middle" font-size="27" fill="#FFFFFF">VENUE: VENUE  |  GROUP STAGE</text>
+  <path id="venueLineRight" d="M1270 273H1500" stroke="#FFBD78" stroke-width="2" fill="none"/>
+
+  <!-- Legend and live score summaries -->
+  <circle cx="430" cy="365" r="9" fill="#FFBD78"/>
+  <text id="teamAName" x="450" y="373" font-size="24" fill="#FFFFFF">TEAM A</text>
+  <text id="teamAScore" x="750" y="373" font-size="23" fill="#FFBD78">0/0</text>
+
+  <circle cx="1060" cy="365" r="9" fill="#F4F7F4"/>
+  <text id="teamBName" x="1080" y="373" font-size="24" fill="#FFFFFF">TEAM B</text>
+  <text id="teamBScore" x="1380" y="373" font-size="23" fill="#FFFFFF">0/0</text>
+
+  <!-- Taller plot region -->
+  <rect x="390" y="415" width="1140" height="390" fill="#092F22" fill-opacity=".28" stroke="#FFBD78" stroke-opacity=".6" stroke-width="1.5"/>
+  <g id="grid"></g>
+  <path d="M390 415V805H1530" class="axis" fill="none"/>
+  <path id="pathA" class="teamA" d=""/>
+  <path id="pathB" class="teamB" d=""/>
+  <g id="pointsA"></g>
+  <g id="pointsB"></g>
+  <g id="wicketsA"></g>
+  <g id="wicketsB"></g>
+  <g id="xLabels"></g>
+  <g id="yLabels"></g>
+  <text x="960" y="870" font-size="20" text-anchor="middle" fill="#FFFFFF">OVERS</text>
+  <text x="330" y="610" font-size="22" text-anchor="middle" fill="#FFFFFF" transform="rotate(-90 330 610)">RUNS</text>
+  <text id="inningsLabel" x="960" y="910" font-size="19" text-anchor="middle" fill="#FFBD78">1ST INNINGS</text>
+</g>
+</svg>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const key=params.get('storageKey')||'cricoverlay.wormChart';
+const DEFAULT_OVERS=20;
+const defaults=()=>({
+  tournamentName:'CRICKET TOURNAMENT 2026',venue:'VENUE',stage:'GROUP STAGE',
+  teamA:{name:'TEAM A',score:0,wickets:0,overs:0,progress:[]},
+  teamB:{name:'TEAM B',score:0,wickets:0,overs:0,progress:[]},
+  maxOvers:DEFAULT_OVERS,innings:1,visible:true
+});
+let state=defaults(),ready=false,visible=!['0','false'].includes(params.get('visible'));
+const num=v=>Number.isFinite(Number(v))?Number(v):0;
+const safeArray=v=>Array.isArray(v)?v:[];
+function setText(id,value){$(id).textContent=String(value??'').toUpperCase();}
+function scoreText(t){return `${num(t.score)}/${num(t.wickets)}  (${num(t.overs).toFixed(1)} OV)`;}
+function normalizeProgress(arr,score){
+  const vals=safeArray(arr).map((v,i)=>({runs:typeof v==='object'?num(v.runs??v.total??v.score):num(v),balls:typeof v==='object'&&v.balls!=null?num(v.balls):(i+1)*6}));
+  return vals;
+}
+function makePath(values,maxOvers,maxRuns){
+  if(!values.length)return '';
+  const left=390,top=415,width=1140,height=390;
+  const xStep=width/Math.max(1,maxOvers);
+  const y=v=>top+height-(Math.max(0,v)/Math.max(1,maxRuns))*height;
+  const pts=values.map(v=>`${(left+Math.min(v.balls/6,maxOvers)*xStep).toFixed(1)},${y(v.runs).toFixed(1)}`);
+  if(values.length===1)pts.unshift(`${left},${y(0).toFixed(1)}`);
+  else pts.unshift(`${left},${y(0).toFixed(1)}`);
+  return 'M'+pts.join(' L');
+}
+function addSvg(parent,tag,attrs,text){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs||{}))el.setAttribute(k,v);
+  if(text!==undefined)el.textContent=text;
+  parent.appendChild(el);return el;
+}
+function drawAxes(maxOvers,maxRuns){
+  const grid=$('grid'),xl=$('xLabels'),yl=$('yLabels');
+  grid.replaceChildren();xl.replaceChildren();yl.replaceChildren();
+  const left=390,top=415,width=1140,height=390;
+  const ySteps=5;
+  for(let i=0;i<=ySteps;i++){
+    const y=top+height-(i/ySteps)*height;
+    addSvg(grid,'line',{x1:left,y1:y,x2:left+width,y2:y,class:'gridline'});
+    addSvg(yl,'text',{x:left-22,y:y+7,'text-anchor':'end',fill:'#FFFFFF','font-size':18},String(Math.round(maxRuns*i/ySteps)));
+  }
+  const gridEvery=maxOvers<=20?1:(maxOvers<=50?5:Math.ceil(maxOvers/10));
+  const labelEvery=maxOvers<=50?1:Math.ceil(maxOvers/50);
+  for(let over=0;over<=maxOvers;over++){
+    const x=left+width*(over/maxOvers);
+    if(over===0||over===maxOvers||over%gridEvery===0){
+      addSvg(grid,'line',{x1:x,y1:top,x2:x,y2:top+height,class:'gridline'});
+    }
+    if(over===0||over===maxOvers||over%labelEvery===0){
+      addSvg(xl,'text',{x,y:top+height+30,'text-anchor':'middle',fill:'#FFFFFF','font-size':maxOvers>50?13:15},String(over));
+    }
+  }
+}
+function drawPoints(group,values,maxOvers,maxRuns,cls){
+  group.replaceChildren();
+  const left=390,top=415,width=1140,height=390,heightScale=height/Math.max(1,maxRuns);
+  const xStep=width/Math.max(1,maxOvers);
+  values.forEach((v,i)=>{
+    if(v.balls/6>maxOvers)return;
+    const x=left+v.balls/6*xStep,y=top+height-Math.max(0,v.runs)*heightScale;
+    addSvg(group,'circle',{cx:x,cy:y,r:7,class:cls});
+  });
+}
+function normalizeWickets(team){
+  const raw=team.wicketEvents??team.fallOfWickets??team.wicketsData??(Array.isArray(team.wickets)?team.wickets:[]);
+  if(!Array.isArray(raw))return [];
+  return raw.map((w)=>{
+    if(typeof w==='number')return {over:w,ball:6};
+    if(w.balls!=null)return {...w,balls:num(w.balls)};
+    const overRaw=num(w.over??w.overNumber??w.overNo??1);
+    let over=Math.floor(overRaw),ball=num(w.ball??w.ballNumber??w.delivery??0);
+    // Accept cricket notation such as 5.3 when a separate ball field is not supplied.
+    if(!ball&&overRaw%1>0){
+      const decimalDigit=Math.round((overRaw%1)*10);
+      if(decimalDigit>=1&&decimalDigit<=6)ball=decimalDigit;
+    }
+    if(ball<1)ball=6;
+    if(over<1)over=1;
+    return {
+      over,ball,
+      runs: w.runs??w.cumulativeRuns??w.runsAtWicket??w.scoreAtWicket??w.totalRuns??null
+    };
+  }).filter(w=>w.over>=1&&w.ball>=0&&w.ball<=6);
+}
+function drawWicketMarkers(group,events,progress,maxOvers,maxRuns,cls){
+  group.replaceChildren();
+  const left=390,top=415,width=1140,height=390;
+  const xStep=width/Math.max(1,maxOvers);
+  const yScale=height/Math.max(1,maxRuns);
+  events.forEach((w)=>{
+    const overPos=w.balls!=null?w.balls/6:(w.over-1)+(w.ball/6);
+    if(overPos>maxOvers)return;
+    const x=left+overPos*xStep;
+    let runs;
+    if(w.runs!==null&&w.runs!==undefined&&Number.isFinite(Number(w.runs))){
+      runs=Number(w.runs);
+    }else{
+      // If exact wicket-ball cumulative runs are not supplied, anchor to the
+      // previous completed-over total while retaining the exact ball marker.
+      runs=w.over>1?num(progress[Math.min(progress.length-1,w.over-2)]?.runs):0;
+    }
+    const y=top+height-(Math.max(0,runs)*yScale);
+    addSvg(group,'circle',{cx:x,cy:y,r:12,class:cls});
+    addSvg(group,'text',{x:x,y:y+6,'text-anchor':'middle',class:'wicketLabel'},'W');
+    const label=`${w.over}.${w.ball}`;
+    const labelY=y<top+34?y+34:y-19;
+    addSvg(group,'text',{x:x,y:labelY,'text-anchor':'middle',class:'wicketLabel'},label);
+  });
+}
+function render(){
+  const a=state.teamA||{},b=state.teamB||{};
+  const maxOvers=Math.max(
+    1,
+    num(state.maxOvers)||DEFAULT_OVERS,
+    Math.ceil(num(a.overs)),
+    Math.ceil(num(b.overs)),
+    ...normalizeProgress(a.progress??a.overRuns??a.worm,a.score).map(v=>Math.ceil(v.balls/6)),
+    ...normalizeProgress(b.progress??b.overRuns??b.worm,b.score).map(v=>Math.ceil(v.balls/6)),
+    ...normalizeWickets(a).map(w=>w.over),
+    ...normalizeWickets(b).map(w=>w.over)
+  );
+  const pa=normalizeProgress(a.progress??a.overRuns??a.worm, a.score);
+  const pb=normalizeProgress(b.progress??b.overRuns??b.worm, b.score);
+  const maxScore=Math.max(20,...pa.map(v=>v.runs),...pb.map(v=>v.runs),num(a.score),num(b.score));
+  const maxRuns=Math.ceil(maxScore/20)*20;
+  setText('tournament',state.tournamentName||'CRICKET TOURNAMENT 2026');
+  const titleEl=$('tournament');
+  const headerRect=$('tournamentHeader');
+  const accentL=$('headerAccentLeft');
+  const accentR=$('headerAccentRight');
+  titleEl.setAttribute('font-size','43');
+  const maxHeaderWidth=1336, sidePadding=58;
+  let titleWidth=titleEl.getComputedTextLength();
+  if(titleWidth+sidePadding*2>maxHeaderWidth){
+    const reducedSize=43*maxHeaderWidth/(titleWidth+sidePadding*2);
+    titleEl.setAttribute('font-size',String(Math.max(22,reducedSize)));
+    titleWidth=titleEl.getComputedTextLength();
+  }
+  const headerWidth=Math.min(maxHeaderWidth,Math.ceil(titleWidth+sidePadding*2));
+  const headerX=960-headerWidth/2;
+  headerRect.setAttribute('x',headerX);
+  headerRect.setAttribute('width',headerWidth);
+  accentL.setAttribute('x',headerX);
+  accentR.setAttribute('x',headerX+headerWidth-9);
+  setText('venueStage',`VENUE: ${state.venue||'—'}  |  ${state.stage||'GROUP STAGE'}`);
+  const venueText=$('venueStage');
+  const venueWidth=venueText.getComputedTextLength();
+  const venueLeft=960-venueWidth/2;
+  const venueRight=960+venueWidth/2;
+  $('venueLineLeft').setAttribute('d',`M${Math.max(320,venueLeft-255)} 273H${venueLeft-28}`);
+  $('venueLineRight').setAttribute('d',`M${venueRight+28} 273H${Math.min(1600,venueRight+255)}`);
+  setText('teamAName',a.name||'TEAM A');setText('teamBName',b.name||'TEAM B');
+  for(const id of ['teamAName','teamBName']){const el=$(id);el.setAttribute('font-size','24');const width=el.getComputedTextLength();if(width>285)el.setAttribute('font-size',String(24*285/width));}
+  setText('teamAScore',scoreText(a));setText('teamBScore',scoreText(b));
+  const inningsNow=Math.max(1,num(state.innings)||1);
+  const ordinal=inningsNow===1?'1ST':inningsNow===2?'2ND':inningsNow===3?'3RD':`${inningsNow}TH`;
+  const activeTeam=state.activeTeam|| (inningsNow===1?(a.name||'TEAM A'):(b.name||'TEAM B'));
+  setText('inningsLabel',`${ordinal} INNINGS · ${activeTeam}${a.historyIncomplete||b.historyIncomplete?" · PARTIAL HISTORY":""}`);
+  drawAxes(maxOvers,maxRuns);
+  $('pathA').setAttribute('d',makePath(pa,maxOvers,maxRuns));
+  $('pathB').setAttribute('d',num(state.innings)>=2?makePath(pb,maxOvers,maxRuns):'');
+  drawPoints($('pointsA'),pa,maxOvers,maxRuns,'pointA');
+  drawPoints($('pointsB'),num(state.innings)>=2?pb:[],maxOvers,maxRuns,'pointB');
+  drawWicketMarkers($('wicketsA'),normalizeWickets(a),pa,maxOvers,maxRuns,'wicketA');
+  drawWicketMarkers($('wicketsB'),num(state.innings)>=2?normalizeWickets(b):[],pb,maxOvers,maxRuns,'wicketB');
+}
+function setVisible(v){visible=!!v;if(ready)$('card').classList.toggle('visible',visible);}
+window.showOverlay=()=>setVisible(true);
+window.hideOverlay=()=>setVisible(false);
+window.updateOverlay=function(d){
+  if(!d||typeof d!=='object'||Array.isArray(d))return;
+  if(d.tournamentName!=null||d.tournament!=null)state.tournamentName=d.tournamentName??d.tournament;
+  if(d.venue!=null||d.venueName!=null||d.ground!=null)state.venue=d.venue??d.venueName??d.ground;
+  if(d.stage!=null||d.matchStage!=null||d.round!=null)state.stage=d.stage??d.matchStage??d.round;
+  if(d.activeTeam!=null||d.battingTeam!=null||d.currentBattingTeam!=null)state.activeTeam=d.activeTeam??d.battingTeam??d.currentBattingTeam;
+  if(d.maxOvers!=null||d.oversLimit!=null)state.maxOvers=d.maxOvers??d.oversLimit;
+  if(d.innings!=null||d.currentInnings!=null||d.inningsNumber!=null)state.innings=d.innings??d.currentInnings??d.inningsNumber;
+  const teams=d.teams??d.teamData;
+  if(Array.isArray(teams)){
+    if(teams[0])state.teamA={...state.teamA,...teams[0],name:teams[0].name??teams[0].teamName??state.teamA.name,progress:teams[0].progress??teams[0].overRuns??state.teamA.progress};
+    if(teams[1])state.teamB={...state.teamB,...teams[1],name:teams[1].name??teams[1].teamName??state.teamB.name,progress:teams[1].progress??teams[1].overRuns??state.teamB.progress};
+  }
+  if(d.teamA&&typeof d.teamA==='object')state.teamA={...state.teamA,...d.teamA,name:d.teamA.name??d.teamA.teamName??state.teamA.name,progress:d.teamA.progress??d.teamA.overRuns??d.teamA.worm??state.teamA.progress};
+  if(d.teamB&&typeof d.teamB==='object')state.teamB={...state.teamB,...d.teamB,name:d.teamB.name??d.teamB.teamName??state.teamB.name,progress:d.teamB.progress??d.teamB.overRuns??d.teamB.worm??state.teamB.progress};
+  const cmd=String(d.command??d.action??'').toLowerCase();
+  if(['in','show','on','enter'].includes(cmd))showOverlay();
+  else if(['out','hide','off','exit'].includes(cmd))hideOverlay();
+  else if(typeof d.visible==='boolean')setVisible(d.visible);
+  render();
+};
+window.resetOverlay=()=>{state=defaults();render();};
+function readStorage(){if(params.get('live')==='1')return;try{const raw=localStorage.getItem(key);if(raw)updateOverlay(JSON.parse(raw));}catch(e){console.warn('Worm chart storage data invalid',e);}}
+window.addEventListener('storage',e=>{if(e.key===key)readStorage();});
+try{if(params.get('live')!=='1'){const ch=new BroadcastChannel(key);ch.onmessage=e=>updateOverlay(e.data);}}catch(e){}
+window.addEventListener('message',e=>{
+  if(e.origin!==(params.get('origin')||location.origin))return;
+  if(e.data?.type==='CRICOVERLAY_WORM_CHART')updateOverlay(e.data.data);
+  else if(e.data?.type==='CRICOVERLAY_WORM_CHART_SHOW')showOverlay();
+  else if(e.data?.type==='CRICOVERLAY_WORM_CHART_HIDE')hideOverlay();
+});
+render();readStorage();
+requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;setVisible(visible);}));
+window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='i')showOverlay();if(e.key.toLowerCase()==='o')hideOverlay();});
+const endpoint=params.get('dataUrl');
+if(endpoint){async function poll(){try{const r=await fetch(endpoint,{cache:'no-store'});if(!r.ok)throw Error(r.status);updateOverlay(await r.json());}catch(e){console.warn('Worm chart live data unavailable',e);}finally{setTimeout(poll,1000);}}poll();}
+</script>
+</body>
+</html>

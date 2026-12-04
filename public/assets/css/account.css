@@ -56,7 +56,9 @@
 #account-dialog[data-mode="signup"] .account-switch{margin-top:20px}
 @media(max-height:640px){#account-dialog[data-mode="signup"] .account-form{gap:8px}#account-dialog[data-mode="signup"] .account-subtitle{margin-bottom:11px}#account-dialog[data-mode="signup"] .account-divider{margin:10px 0}#account-dialog[data-mode="signup"] .account-switch{margin-top:12px}}
 #account-dialog[data-mode=signup]{width:min(480px,96vw);padding:16px 20px}
-#account-dialog[data-mode=signup] :is(.account-brand,.account-social,.account-subtitle){display:none}
+#account-dialog[data-mode=signup] :is(.account-social,.account-subtitle){display:none}
+#account-dialog[data-mode=signup] .account-brand{display:flex; margin:0 0 8px;font-size:26px}
+#account-dialog[data-mode=signup] .account-logo-mark{width:36px;height:36px;flex-basis:36px}
 #account-dialog[data-mode=signup] .account-form{display:grid;gap:8px}
 #account-dialog[data-mode=signup] .account-field input{height:38px}
 #account-dialog[data-mode=signup] .account-switch{margin:8px 0 0}

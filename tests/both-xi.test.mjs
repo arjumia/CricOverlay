@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const src=readFileSync(new URL('../public/assets/js/tournament-scoring.js',import.meta.url),'utf8');
+const c=vm.createContext({allStages:t=>[t,...(t.extraStages||[])]});
+vm.runInContext(src.slice(src.indexOf('function bothXIData('),src.indexOf('function graphicData(')),c);
+test('Both XI uses selected teams, names, venue, stage and scheduled overs',()=>{const m={team1:'B',team2:'A',overs:20};const t={name:'Cup',location:'Field',extraStages:[{stage:'Final'}],players:{A:['One',{name:'Two'}],B:['',...Array.from({length:13},(_,i)=>'B'+i)]}};const d=c.bothXIData(t,m,1);assert.equal(d.team1Name,'B');assert.equal(d.team1Players.length,11);assert.equal(d.team1Players[0],'B0');assert.equal(d.team2Players[1],'Two');assert.equal(d.overs,20);assert.equal(d.stage,'Final');assert.equal(d.venue,'Field');t.players.A[1].name='Updated';assert.equal(c.bothXIData(t,m,1).team2Players[1],'Updated')});
+test('Missing squad does not fabricate names',()=>{const d=c.bothXIData({}, {team1:'A',team2:'B'},0);assert.equal(d.team1Players.length,0);assert.equal(d.team2Players.length,0);assert.equal(d.overs,'')});
+const bsrc=readFileSync(new URL('../public/assets/js/broadcast-view.js',import.meta.url),'utf8');
+test('Both XI bridge shows, updates, hides, and suppresses duplicate messages',()=>{const sent=[],frame={contentWindow:{postMessage:m=>sent.push(m)},addEventListener(){}};const b=vm.createContext({$:()=>frame,location:{origin:'https://example.com'}});vm.runInContext(bsrc.slice(bsrc.indexOf('let bothXIState='),bsrc.indexOf('function renderCard(')),b);const a={title:'2 TEAM XI',bothXI:{team1Name:'A'}};assert.equal(b.syncBothXI(a),true);b.syncBothXI(a);b.syncBothXI({title:'2 TEAM XI',bothXI:{team1Name:'B'}});assert.equal(b.syncBothXI(null),false);assert.equal(sent.length,3);assert.equal(sent[0].type,'CRICOVERLAY_BOTHPLAYINGXI');assert.equal(sent[1].data.team1Name,'B');assert.equal(sent[2].data.visible,false)});

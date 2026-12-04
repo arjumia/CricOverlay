@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CricOverlay | Partnership</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,Helvetica,sans-serif}
+svg{display:block;width:100%;height:100%}
+text{font-weight:400}
+#graphic{opacity:0;transition:opacity .25s ease}
+#graphic.is-visible{opacity:1}
+#leftSide,#rightSide{transition:transform .55s cubic-bezier(.2,.75,.25,1),opacity .4s ease;opacity:0}
+#leftSide{transform:translateX(-70px)}
+#rightSide{transform:translateX(70px)}
+#graphic.is-visible #leftSide,#graphic.is-visible #rightSide{transform:translateX(0);opacity:1}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Compact current partnership overlay">
+<defs>
+  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B6844"/><stop offset="1" stop-color="#155B38"/></linearGradient>
+  <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#103E2B"/><stop offset="1" stop-color="#092F22"/></linearGradient>
+</defs>
+<g id="replacementPosition" transform="translate(0 52.5)"><g id="graphic">
+  <!-- Reduced-size compact partnership card, centered near the bottom -->
+  <rect x="535" y="805" width="850" height="175" rx="4" fill="url(#panel)" stroke="#FFBD78" stroke-width="3"/>
+  <rect x="735" y="817" width="450" height="42" rx="4" fill="url(#deep)" stroke="#FFBD78" stroke-width="2"/>
+  <text id="partnershipHeader" x="960" y="846" font-size="25" text-anchor="middle" fill="#FFFFFF">CURRENT PARTNERSHIP | 0 (0)</text>
+
+  <g id="leftSide">
+    <text id="b1name" x="735" y="900" font-size="27" text-anchor="middle" fill="#FFFFFF">PLAYER 01</text>
+    <text id="b1score" x="735" y="941" font-size="21" text-anchor="middle" fill="#FFBD78">00 | 00</text>
+  </g>
+
+  <path d="M960 875V955" stroke="#FFBD78" stroke-width="2"/>
+
+  <g id="rightSide">
+    <text id="b2name" x="1185" y="900" font-size="27" text-anchor="middle" fill="#FFFFFF">PLAYER 02</text>
+    <text id="b2score" x="1185" y="941" font-size="21" text-anchor="middle" fill="#FFBD78">00 | 00</text>
+  </g>
+</g>
+</g></svg>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const key=params.get('storageKey')||'cricoverlay.partnership';
+const n=v=>Number.isFinite(Number(v))?Number(v):0;
+const fmt=v=>Number.isInteger(n(v))?String(n(v)):String(n(v));
+const defaults=()=>({
+  tournamentName:'CRICKET TOURNAMENT 2026',teamName:'TEAM A',
+  batter1Name:'PLAYER 01',batter1Runs:0,batter1Balls:0,batter1Fours:0,batter1Sixes:0,batter1StrikeRate:0,
+  batter2Name:'PLAYER 02',batter2Runs:0,batter2Balls:0,batter2Fours:0,batter2Sixes:0,batter2StrikeRate:0,
+  partnershipRuns:0,partnershipBalls:0,partnershipFours:0,partnershipSixes:0,partnershipRunRate:0,
+  innings:1
+});
+let state=defaults(),ready=false,visible=!['0','false'].includes(params.get('visible'));
+function fit(id,value,max,size){
+ const el=$(id);el.textContent=String(value??'').replace(/\s+/g,' ').trim().toUpperCase();el.style.fontSize=size+'px';
+ const w=el.getComputedTextLength();if(w>max){el.style.fontSize=Math.max(12,size*max/w)+'px';}
+}
+function calcSR(r,b){return b>0?100*r/b:0;}
+function render(){
+ fit('b1name',state.batter1Name||'PLAYER 01',330,27);
+ fit('b2name',state.batter2Name||'PLAYER 02',330,27);
+ $('b1score').textContent=`${fmt(state.batter1Runs).padStart(2,"0")} | ${fmt(state.batter1Balls).padStart(2,"0")}`;
+ $('b2score').textContent=`${fmt(state.batter2Runs).padStart(2,"0")} | ${fmt(state.batter2Balls).padStart(2,"0")}`;
+ $('partnershipHeader').textContent=`CURRENT PARTNERSHIP | ${fmt(state.partnershipRuns)} (${fmt(state.partnershipBalls)})`;
+}
+function setVisible(v){visible=!!v;if(ready)$('graphic').classList.toggle('is-visible',visible);}
+window.showOverlay=()=>setVisible(true);
+window.hideOverlay=()=>setVisible(false);
+window.updateOverlay=function(d){
+ if(!d||typeof d!=='object'||Array.isArray(d))return;
+ const aliases={
+  teamName:['teamName','battingTeam','battingTeamName','team'],
+  batter1Name:['batter1Name','strikerName','striker','currentStrikerName'],
+  batter1Runs:['batter1Runs','strikerRuns','strikerScore'],
+  batter1Balls:['batter1Balls','strikerBalls','strikerBallsFaced'],
+  batter1Fours:['batter1Fours','strikerFours','striker4s'],
+  batter1Sixes:['batter1Sixes','strikerSixes','striker6s'],
+  batter1StrikeRate:['batter1StrikeRate','strikerSR','strikerStrikeRate'],
+  batter2Name:['batter2Name','nonStrikerName','nonStriker','nonStrikerPlayerName'],
+  batter2Runs:['batter2Runs','nonStrikerRuns'],
+  batter2Balls:['batter2Balls','nonStrikerBalls','nonStrikerBallsFaced'],
+  batter2Fours:['batter2Fours','nonStrikerFours','nonStriker4s'],
+  batter2Sixes:['batter2Sixes','nonStrikerSixes','nonStriker6s'],
+  batter2StrikeRate:['batter2StrikeRate','nonStrikerSR','nonStrikerStrikeRate'],
+  partnershipRuns:['partnershipRuns','currentPartnershipRuns','standRuns'],
+  partnershipBalls:['partnershipBalls','currentPartnershipBalls','standBalls'],
+  partnershipFours:['partnershipFours','standFours'],
+  partnershipSixes:['partnershipSixes','standSixes'],
+  partnershipRunRate:['partnershipRunRate','standRunRate','partnershipRR'],
+  innings:['innings','currentInnings']
+ };
+ for(const [target,keys] of Object.entries(aliases)){
+  for(const k of keys)if(Object.prototype.hasOwnProperty.call(d,k)){
+   const v=d[k];if(v&&typeof v==='object'&&!Array.isArray(v)){
+    if(target==='batter1Name')state[target]=v.name??v.playerName??state[target];
+    else if(target==='batter2Name')state[target]=v.name??v.playerName??state[target];
+    else state[target]=v.value??state[target];
+   }else state[target]=v??state[target];
+   break;
+  }
+ }
+ if(d.striker&&typeof d.striker==='object'){
+  for(const [k,v] of Object.entries({batter1Name:d.striker.name??d.striker.playerName,batter1Runs:d.striker.runs,batter1Balls:d.striker.balls??d.striker.ballsFaced,batter1Fours:d.striker.fours??d.striker['4s'],batter1Sixes:d.striker.sixes??d.striker['6s'],batter1StrikeRate:d.striker.strikeRate??d.striker.sr}))if(v!=null)state[k]=v;
+ }
+ if(d.nonStriker&&typeof d.nonStriker==='object'){
+  for(const [k,v] of Object.entries({batter2Name:d.nonStriker.name??d.nonStriker.playerName,batter2Runs:d.nonStriker.runs,batter2Balls:d.nonStriker.balls??d.nonStriker.ballsFaced,batter2Fours:d.nonStriker.fours??d.nonStriker['4s'],batter2Sixes:d.nonStriker.sixes??d.nonStriker['6s'],batter2StrikeRate:d.nonStriker.strikeRate??d.nonStriker.sr}))if(v!=null)state[k]=v;
+ }
+ if(d.partnership&&typeof d.partnership==='object'){
+  for(const [k,v] of Object.entries({partnershipRuns:d.partnership.runs,partnershipBalls:d.partnership.balls,partnershipFours:d.partnership.fours,partnershipSixes:d.partnership.sixes,partnershipRunRate:d.partnership.runRate??d.partnership.rr}))if(v!=null)state[k]=v;
+ }
+ render();
+ const cmd=String(d.command??d.action??'').toLowerCase();
+ if(['in','show','on','enter'].includes(cmd))showOverlay();
+ else if(['out','hide','off','exit'].includes(cmd))hideOverlay();
+ else if(typeof d.visible==='boolean')setVisible(d.visible);
+};
+window.resetOverlay=()=>{state=defaults();render();};
+function readStorage(){if(params.get('live')==='1')return;try{const raw=localStorage.getItem(key);if(raw)updateOverlay(JSON.parse(raw));}catch(e){console.warn(e);}}
+window.addEventListener('storage',e=>{if(e.key===key)readStorage();});
+try{if(params.get('live')!=='1'){const ch=new BroadcastChannel(key);ch.onmessage=e=>updateOverlay(e.data);}}catch(e){}
+window.addEventListener('message',e=>{
+ if(e.origin!==(params.get('origin')||location.origin))return;
+ if(e.data?.type==='CRICOVERLAY_PARTNERSHIP')updateOverlay(e.data.data);
+ else if(e.data?.type==='CRICOVERLAY_PARTNERSHIP_SHOW')showOverlay();
+ else if(e.data?.type==='CRICOVERLAY_PARTNERSHIP_HIDE')hideOverlay();
+});
+render();readStorage();
+const initial={};for(const k of ['teamName','batter1Name','batter2Name','partnershipRuns','partnershipBalls'])if(params.has(k))initial[k]=params.get(k);
+window.updateOverlay(initial);
+requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;setVisible(visible);}));
+window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='i')showOverlay();if(e.key.toLowerCase()==='o')hideOverlay();});
+const endpoint=params.get('dataUrl');
+if(endpoint){async function poll(){try{const r=await fetch(endpoint,{cache:'no-store'});if(!r.ok)throw Error(r.status);updateOverlay(await r.json());}catch(e){console.warn('Partnership live data unavailable',e);}finally{setTimeout(poll,1000);}}poll();}
+</script>
+<script>(()=>{const p=new URLSearchParams(location.search);if(p.has('slotY')){const v=Number(p.get('slotY'));if(Number.isFinite(v))document.getElementById('replacementPosition').setAttribute('transform',`translate(0 ${52.5+v-945})`);}})();</script></body>
+</html>

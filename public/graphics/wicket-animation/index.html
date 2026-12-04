@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CricOverlay | WICKET Animation</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent}
+body{font-family:Arial,Helvetica,sans-serif}
+.stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;background:transparent}
+.fx{position:relative;width:100vw;height:100vh;display:grid;place-items:center;isolation:isolate}
+.word{
+ position:relative;z-index:4;margin:0;
+ font-size:clamp(54px,12.5vw,205px);line-height:.78;
+ font-weight:1000;font-style:italic;letter-spacing:-.085em;
+ color:#fff7f2;-webkit-text-stroke:3px #fff;
+ text-shadow:0 3px 0 #ff8a55,0 7px 0 #ed342b,0 12px 0 #a81717,
+ 0 17px 0 #570d0d,0 24px 22px rgba(0,0,0,.45),
+ 0 0 22px #ed342b,0 0 65px rgba(237,52,43,.85);
+ transform:translateY(7vh) scale(.35) skewX(-12deg);
+ opacity:0;filter:blur(16px);
+}
+.word.long{font-size:clamp(26px,8.5vw,160px);white-space:nowrap}
+.ring{position:absolute;width:min(65vw,75vh);aspect-ratio:1;border-radius:50%;
+ border:6px solid rgba(255,255,255,.96);box-shadow:0 0 20px #ed342b,inset 0 0 28px rgba(237,52,43,.45);
+ opacity:0;transform:scale(.12)}
+.ring:before,.ring:after{content:"";position:absolute;inset:9%;border:3px dashed rgba(255,255,255,.9);border-radius:50%}
+.ring:after{inset:20%;border:2px solid rgba(255,145,90,.8)}
+.flash{position:absolute;inset:0;background:radial-gradient(ellipse,rgba(255,255,255,.72),rgba(237,52,43,.16) 32%,transparent 68%);opacity:0}
+.particles{position:absolute;inset:0;overflow:hidden}
+.particles i{position:absolute;left:50%;top:50%;width:clamp(5px,.8vw,11px);height:clamp(5px,.8vw,11px);
+ background:var(--c);border-radius:2px;box-shadow:0 0 15px var(--c);opacity:0;transform:translate(-50%,-50%) scale(.1)}
+.fx.play .word{animation:wordIn .9s cubic-bezier(.16,1,.3,1) .16s both,wordOut .72s cubic-bezier(.7,0,.84,0) 3.65s forwards}
+.fx.play .ring{animation:ringIn 1.15s cubic-bezier(.12,.8,.2,1) .05s both,ringOut .75s ease-in 3.55s forwards}
+.fx.play .flash{animation:flash .5s ease-out .28s both}
+.fx.play .particles i{animation:particle 1.55s cubic-bezier(.12,.7,.25,1) var(--d) both,particleOut .55s ease-in 3.55s forwards}
+@keyframes wordIn{
+ 0%{opacity:0;transform:translateY(7vh) scale(.35) skewX(-12deg);filter:blur(16px)}
+ 58%{opacity:1;transform:translateY(-1.5vh) scale(1.12) skewX(2deg);filter:blur(0)}
+ 78%{transform:translateY(.5vh) scale(.96) skewX(-1deg)}
+ 100%{opacity:1;transform:translateY(0) scale(1) skewX(0);filter:blur(0)}
+}
+@keyframes wordOut{from{opacity:1;transform:translateY(0) scale(1) skewX(0);filter:blur(0)}to{opacity:0;transform:translate(115vw,-8vh) scale(.72) skewX(-18deg);filter:blur(12px)}}
+@keyframes ringIn{0%{opacity:0;transform:scale(.12) rotate(-70deg)}55%{opacity:.95;transform:scale(1.12) rotate(8deg)}100%{opacity:.65;transform:scale(1) rotate(0)}}
+@keyframes ringOut{0%{opacity:.65;transform:scale(1) rotate(0);filter:blur(0)}100%{opacity:0;transform:scale(1.7) rotate(720deg);filter:blur(12px)}}
+@keyframes flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes particle{0%{opacity:0;transform:translate(-50%,-50%) scale(.1) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.25) rotate(520deg)}}
+@keyframes particleOut{to{opacity:0;filter:blur(5px)}}
+</style>
+</head>
+<body>
+<div class="stage"><div class="fx" id="fx">
+ <div class="flash"></div><div class="ring"></div>
+ <div class="particles" id="particles"></div>
+ <div class="word" id="word"></div>
+</div></div>
+<script>
+(()=>{
+const fx=document.getElementById('fx'),holder=document.getElementById('particles'),word=document.getElementById('word');
+const params=new URLSearchParams(location.search),match=params.get('match')||'demo';
+const labels={four:'FOUR!',six:'SIX!',wicket:'WICKET',freehit:'FREE HIT',out:'OUT',notout:'NOT OUT',hattrick:'HAT-TRICK BALL'};
+const fixedEvent='wicket';
+const queue=[],seen=new Set(); let timer=null;
+for(let i=0;i<42;i++){
+  const p=document.createElement('i');
+  const a=(Math.PI*2*i)/42+(Math.random()-.5)*.24;
+  const d=190+Math.random()*Math.min(innerWidth,innerHeight)*.42;
+  p.style.setProperty('--x',Math.cos(a)*d+'px');
+  p.style.setProperty('--y',Math.sin(a)*d+'px');
+  p.style.setProperty('--d',(0.12+Math.random()*.38)+'s');
+  p.style.setProperty('--c',i%3===0?'#ffffff':(i%3===1?'#ed342b':'#ff965c'));
+  holder.appendChild(p);
+ }
+
+function next(){if(timer!==null||!queue.length)return;const m=queue.shift();word.textContent=labels[m.event];word.classList.toggle('long',m.event==='hattrick');fx.classList.remove('play');void fx.offsetWidth;fx.classList.add('play');timer=setTimeout(()=>{fx.classList.remove('play');timer=null;next()},4450)}
+function receive(m){if(!m||m.type!=='CRICOVERLAY_ANIMATION'||m.match!==match||!(params.get('live')==='1'?Object.hasOwn(labels,m.event):m.event===fixedEvent)||typeof m.id!=='string'||seen.has(m.id))return;seen.add(m.id);if(seen.size>500)seen.delete(seen.values().next().value);if(params.get('live')==='1')stop();queue.push(m);next()}
+function stop(){clearTimeout(timer);timer=null;queue.length=0;fx.classList.remove('play')}
+if(params.get('live')!=='1')try{const channel=new BroadcastChannel('cricoverlay.animations.'+match);channel.onmessage=e=>receive(e.data);window.animationChannel=channel}catch(e){}
+window.addEventListener('message',e=>{if(e.source===window.parent && (e.origin===location.origin||e.origin===params.get('origin'))){if(e.data?.type==='CRICOVERLAY_ANIMATION_STOP'&&e.data.match===match)stop();else receive(e.data)}});
+window.playAnimation=(event=fixedEvent)=>receive({type:'CRICOVERLAY_ANIMATION',match,event,id:Math.random().toString(36).slice(2)});
+window.stopAnimation=stop;
+window.showOverlay=()=>window.playAnimation();
+window.hideOverlay=stop;
+window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='i')window.showOverlay();if(e.key.toLowerCase()==='o')stop();});
+if(params.get('preview')==='1')setTimeout(()=>window.showOverlay(),300);
+})();
+</script></body></html>

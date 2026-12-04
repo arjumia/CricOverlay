@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CricOverlay | Manhattan Chart</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,Helvetica,sans-serif}
+svg{display:block;width:100%;height:100%}
+text{font-family:Arial,Helvetica,sans-serif;font-weight:400}
+#card{opacity:0;transform:translateY(18px);transform-origin:960px 540px;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+#card.visible{opacity:1;transform:translateY(0)}
+.gridline{stroke:#B8D0C0;stroke-opacity:.25;stroke-width:1.5}
+.axis{stroke:#FFBD78;stroke-width:2}
+.barA{fill:#FFBD78;stroke:#092F22;stroke-width:1.5}
+.barB{fill:#F4F7F4;stroke:#092F22;stroke-width:1.5}
+.wicketDot{fill:#FF705D;stroke:#FFFFFF;stroke-width:2}
+.wicketText{font-size:15px;font-weight:700;fill:#FFFFFF;paint-order:stroke;stroke:#092F22;stroke-width:4px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Cricket Manhattan chart">
+<defs>
+  <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1B6844"/><stop offset="1" stop-color="#155B38"/>
+  </linearGradient>
+  <linearGradient id="headerBg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#103E2B"/><stop offset="1" stop-color="#092F22"/>
+  </linearGradient>
+</defs>
+<g id="card">
+  <rect x="270" y="90" width="1380" height="845" rx="5" fill="url(#cardBg)" stroke="#FFBD78" stroke-width="3"/>
+  <rect id="tournamentHeader" x="485" y="165" width="950" height="66" rx="4" fill="url(#headerBg)" stroke="#FFBD78" stroke-width="2"/>
+  <rect id="headerAccentLeft" x="485" y="165" width="9" height="66" fill="#FFBD78"/>
+  <rect id="headerAccentRight" x="1426" y="165" width="9" height="66" fill="#FFBD78"/>
+  <text id="tournament" x="960" y="209" text-anchor="middle" font-size="43" fill="#FFFFFF">CRICKET TOURNAMENT 2026</text>
+  <path id="venueLineLeft" d="M420 273H650" stroke="#FFBD78" stroke-width="2" fill="none"/>
+  <text id="venueStage" x="960" y="282" text-anchor="middle" font-size="27" fill="#FFFFFF">VENUE: VENUE  |  GROUP STAGE</text>
+  <path id="venueLineRight" d="M1270 273H1500" stroke="#FFBD78" stroke-width="2" fill="none"/>
+
+
+  <circle cx="430" cy="380" r="9" fill="#FFBD78"/>
+  <text id="teamAName" x="450" y="388" font-size="24" fill="#FFFFFF">TEAM A</text>
+  <text id="teamAScore" x="750" y="388" font-size="23" fill="#FFBD78">0/0</text>
+  <circle cx="1060" cy="380" r="9" fill="#F4F7F4"/>
+  <text id="teamBName" x="1080" y="388" font-size="24" fill="#FFFFFF">TEAM B</text>
+  <text id="teamBScore" x="1380" y="388" font-size="23" fill="#FFFFFF">0/0</text>
+
+  <rect x="390" y="430" width="1140" height="365" fill="#092F22" fill-opacity=".28" stroke="#FFBD78" stroke-opacity=".6" stroke-width="1.5"/>
+  <g id="grid"></g>
+  <path d="M390 430V795H1530" class="axis" fill="none"/>
+  <g id="barsA"></g>
+  <g id="barsB"></g>
+  <g id="wicketsA"></g>
+  <g id="wicketsB"></g>
+  <g id="xLabels"></g>
+  <g id="yLabels"></g>
+  <text x="960" y="865" font-size="21" text-anchor="middle" fill="#FFFFFF">OVERS</text>
+  <text x="330" y="612" font-size="22" text-anchor="middle" fill="#FFFFFF" transform="rotate(-90 330 612)">RUNS PER OVER</text>
+  <text id="inningsLabel" x="960" y="910" font-size="19" text-anchor="middle" fill="#FFBD78">1ST INNINGS</text>
+</g>
+</svg>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const key=params.get('storageKey')||'cricoverlay.manhattanChart';
+const DEFAULT_OVERS=20;
+const defaults=()=>({
+  tournamentName:'CRICKET TOURNAMENT 2026',venue:'—',stage:'GROUP STAGE',
+  teamA:{name:'TEAM A',score:0,wickets:0,overs:0,overRuns:[],wicketEvents:[]},
+  teamB:{name:'TEAM B',score:0,wickets:0,overs:0,overRuns:[],wicketEvents:[]},
+  maxOvers:DEFAULT_OVERS,innings:1,activeTeam:'TEAM A'
+});
+let state=defaults(),ready=false,visible=!['0','false'].includes(params.get('visible'));
+const num=v=>Number.isFinite(Number(v))?Number(v):0;
+const arr=v=>Array.isArray(v)?v:[];
+function setText(id,value){$(id).textContent=String(value??'').toUpperCase();}
+function scoreText(t){return `${num(t.score)}/${num(t.wickets)} (${num(t.overs).toFixed(1)} OV)`;}
+function getOverRuns(team){
+  let raw=team.overRuns??team.runsPerOver??team.manhattan??team.oversData??[];
+  if(Array.isArray(raw)){
+    return raw.map(v=>{
+      if(v==null)return null;
+      if(typeof v==='number')return v;
+      if(v&&typeof v==='object')return num(v.runs??v.totalRuns??v.score);
+      return 0;
+    });
+  }
+  if(raw&&typeof raw==='object'){
+    return Object.keys(raw).sort((a,b)=>num(a)-num(b)).map(k=>num(raw[k]?.runs??raw[k]));
+  }
+  return [];
+}
+function getWickets(team){
+  const raw=team.wicketEvents??team.wicketsData??team.fallOfWickets??[];
+  if(!Array.isArray(raw))return [];
+  return raw.map(w=>{
+    if(typeof w==='number'){
+      const whole=Math.floor(w),decimal=Math.round((w%1)*10);
+      return {over:Math.max(1,whole),ball:Math.max(1,Math.min(6,decimal||6)),cumulativeRuns:null};
+    }
+    const ov=num(w.over??w.overNumber??w.overNo??1);
+    let over=Math.floor(ov),ball=num(w.ball??w.ballNumber??w.delivery??0);
+    if(!ball&&ov%1>0){const d=Math.round((ov%1)*10);if(d>=1&&d<=6)ball=d;}
+    return {
+      over:Math.max(1,over),
+      ball:w.ball!=null?Math.max(0,Math.min(6,num(w.ball))):Math.max(1,Math.min(6,ball||6)),
+      overRuns:w.overRuns??null,
+      cumulativeRuns:w.cumulativeRuns??w.runsAtWicket??w.scoreAtWicket??null
+    };
+  });
+}
+function addSvg(parent,tag,attrs,text){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs||{}))el.setAttribute(k,v);
+  if(text!==undefined)el.textContent=text;
+  parent.appendChild(el);return el;
+}
+function drawAxes(maxOvers,maxRuns){
+  const grid=$('grid'),xl=$('xLabels'),yl=$('yLabels');
+  grid.replaceChildren();xl.replaceChildren();yl.replaceChildren();
+  const left=390,top=430,width=1140,height=365;
+  const ySteps=5;
+  for(let i=0;i<=ySteps;i++){
+    const y=top+height-(i/ySteps)*height;
+    addSvg(grid,'line',{x1:left,y1:y,x2:left+width,y2:y,class:'gridline'});
+    addSvg(yl,'text',{x:left-22,y:y+7,'text-anchor':'end',fill:'#FFFFFF','font-size':18},String(Math.round(maxRuns*i/ySteps)));
+  }
+  const gridEvery=maxOvers<=20?1:(maxOvers<=50?5:Math.ceil(maxOvers/10));
+  const labelEvery=maxOvers<=40?1:Math.ceil(maxOvers/40);
+  for(let over=0;over<=maxOvers;over++){
+    const x=left+width*(over/maxOvers);
+    if(over===0||over===maxOvers||over%gridEvery===0)
+      addSvg(grid,'line',{x1:x,y1:top,x2:x,y2:top+height,class:'gridline'});
+    if(over===0||over===maxOvers||over%labelEvery===0)
+      addSvg(xl,'text',{x,y:top+height+28,'text-anchor':'middle',fill:'#FFFFFF','font-size':maxOvers>40?13:15},String(over));
+  }
+}
+function drawBars(group,values,maxOvers,maxRuns,barClass,offset){
+  group.replaceChildren();
+  const left=390,top=430,width=1140,height=365;
+  const slot=width/maxOvers;
+  const groupGap=slot*.12;
+  const barW=Math.max(2,(slot-groupGap)*.43);
+  values.forEach((runs,i)=>{
+    if(i>=maxOvers||runs==null)return;
+    const x=left+i*slot+slot/2+(offset||0)-barW/2;
+    const h=Math.max(0,num(runs))/Math.max(1,maxRuns)*height;
+    const y=top+height-h;
+    addSvg(group,'rect',{x,y,width:barW,height:Math.max(1,h),rx:2,class:barClass});
+    const labelY=Math.max(top+18,y-9);
+    addSvg(group,'text',{x:x+barW/2,y:labelY,'text-anchor':'middle',fill:barClass==='barA'?'#FFBD78':'#FFFFFF','font-size':Math.min(17,Math.max(11,slot*.48))},String(num(runs)));
+  });
+}
+function drawWicketMarks(group,events,values,maxOvers,maxRuns,offset){
+  group.replaceChildren();
+  const left=390,top=430,width=1140,height=365,slot=width/maxOvers;
+  events.forEach(w=>{
+    const x=left+(w.over-0.5)*slot+(offset||0);
+    if(x<left||x>left+width)return;
+    // Manhattan y-axis is runs per over, not cumulative innings runs.
+    const runs=w.overRuns!=null?num(w.overRuns):num(values[w.over-1]);
+    const y=top+height-(Math.max(0,runs)/Math.max(1,maxRuns))*height;
+    const markerY=Math.max(top+18,Math.min(top+height-18,y-16));
+    addSvg(group,'circle',{cx:x,cy:markerY,r:12,class:'wicketDot'});
+    addSvg(group,'text',{x,y:markerY+5,'text-anchor':'middle',class:'wicketText'},'W');
+
+    // Display the exact delivery as over.ball, e.g. 5.3 = 5th over, 3rd ball.
+    const labelY=markerY<top+42?markerY+34:markerY-22;
+    addSvg(group,'text',{
+      x:x,
+      y:labelY,
+      'text-anchor':'middle',
+      class:'wicketText',
+      'font-size':14
+    },`${w.over}.${w.ball}`);
+  });
+}
+function render(){
+  const a=state.teamA||{},b=state.teamB||{};
+  const ra=getOverRuns(a),rb=getOverRuns(b);
+  const maxOvers=Math.max(1,num(state.maxOvers)||DEFAULT_OVERS,Math.ceil(num(a.overs)),Math.ceil(num(b.overs)),ra.length,rb.length,...getWickets(a).map(w=>w.over),...getWickets(b).map(w=>w.over));
+  const maxRuns=Math.max(6,...ra,...rb);
+  const yMax=Math.ceil(maxRuns/5)*5;
+  setText('tournament',state.tournamentName||'CRICKET TOURNAMENT 2026');
+  const titleEl=$('tournament'),header=$('tournamentHeader'),leftAccent=$('headerAccentLeft'),rightAccent=$('headerAccentRight');
+  titleEl.setAttribute('font-size','43');
+  const titleMax=1336,pad=58;
+  let tw=titleEl.getComputedTextLength();
+  if(tw+pad*2>titleMax){titleEl.setAttribute('font-size',String(Math.max(22,43*titleMax/(tw+pad*2))));tw=titleEl.getComputedTextLength();}
+  const hw=Math.min(titleMax,Math.ceil(tw+pad*2)),hx=960-hw/2;
+  header.setAttribute('x',hx);header.setAttribute('width',hw);leftAccent.setAttribute('x',hx);rightAccent.setAttribute('x',hx+hw-9);
+  setText('venueStage',`VENUE: ${state.venue||'—'}  |  ${state.stage||'GROUP STAGE'}`);
+  const venueWidth=$('venueStage').getComputedTextLength(),vl=960-venueWidth/2,vr=960+venueWidth/2;
+  $('venueLineLeft').setAttribute('d',`M${Math.max(320,vl-255)} 273H${vl-28}`);
+  $('venueLineRight').setAttribute('d',`M${vr+28} 273H${Math.min(1600,vr+255)}`);
+  setText('teamAName',a.name||'TEAM A');setText('teamBName',b.name||'TEAM B');
+  setText('teamAScore',scoreText(a));setText('teamBScore',scoreText(b));
+  const inn=Math.max(1,num(state.innings)||1);
+  const ord=inn===1?'1ST':inn===2?'2ND':inn===3?'3RD':`${inn}TH`;
+  setText('inningsLabel',`${ord} INNINGS · ${state.activeTeam||(inn===1?(a.name||'TEAM A'):(b.name||'TEAM B'))}${a.historyIncomplete||b.historyIncomplete?' · PARTIAL HISTORY':''}`);
+  drawAxes(maxOvers,yMax);
+  const activeSecond=inn>=2;
+  const slot=1140/maxOvers,offset=activeSecond?slot*.22:0;
+  drawBars($('barsA'),ra,maxOvers,yMax,'barA',activeSecond?-slot*.22:0);
+  drawBars($('barsB'),activeSecond?rb:[],maxOvers,yMax,'barB',activeSecond?slot*.22:0);
+  drawWicketMarks($('wicketsA'),getWickets(a),ra,maxOvers,yMax,activeSecond?-slot*.22:0);
+  drawWicketMarks($('wicketsB'),activeSecond?getWickets(b):[],rb,maxOvers,yMax,activeSecond?slot*.22:0);
+}
+function setVisible(v){visible=!!v;if(ready)$('card').classList.toggle('visible',visible);}
+window.showOverlay=()=>setVisible(true);
+window.hideOverlay=()=>setVisible(false);
+window.updateOverlay=function(d){
+  if(!d||typeof d!=='object'||Array.isArray(d))return;
+  if(d.tournamentName!=null||d.tournament!=null)state.tournamentName=d.tournamentName??d.tournament;
+  if(d.venue!=null||d.venueName!=null||d.ground!=null)state.venue=d.venue??d.venueName??d.ground;
+  if(d.stage!=null||d.matchStage!=null||d.round!=null)state.stage=d.stage??d.matchStage??d.round;
+  if(d.maxOvers!=null||d.oversLimit!=null)state.maxOvers=d.maxOvers??d.oversLimit;
+  if(d.innings!=null||d.currentInnings!=null||d.inningsNumber!=null)state.innings=d.innings??d.currentInnings??d.inningsNumber;
+  if(d.activeTeam!=null||d.battingTeam!=null||d.currentBattingTeam!=null)state.activeTeam=d.activeTeam??d.battingTeam??d.currentBattingTeam;
+  const teams=d.teams??d.teamData;
+  if(Array.isArray(teams)){
+    if(teams[0])state.teamA={...state.teamA,...teams[0],name:teams[0].name??teams[0].teamName??state.teamA.name};
+    if(teams[1])state.teamB={...state.teamB,...teams[1],name:teams[1].name??teams[1].teamName??state.teamB.name};
+  }
+  if(d.teamA&&typeof d.teamA==='object')state.teamA={...state.teamA,...d.teamA,name:d.teamA.name??d.teamA.teamName??state.teamA.name};
+  if(d.teamB&&typeof d.teamB==='object')state.teamB={...state.teamB,...d.teamB,name:d.teamB.name??d.teamB.teamName??state.teamB.name};
+  const cmd=String(d.command??d.action??'').toLowerCase();
+  if(['in','show','on','enter'].includes(cmd))showOverlay();
+  else if(['out','hide','off','exit'].includes(cmd))hideOverlay();
+  else if(typeof d.visible==='boolean')setVisible(d.visible);
+  render();
+};
+window.resetOverlay=()=>{state=defaults();render();};
+function readStorage(){if(params.get('live')==='1')return;try{const raw=localStorage.getItem(key);if(raw)updateOverlay(JSON.parse(raw));}catch(e){console.warn('Manhattan chart storage data invalid',e);}}
+window.addEventListener('storage',e=>{if(e.key===key)readStorage();});
+try{if(params.get('live')!=='1'){const ch=new BroadcastChannel(key);ch.onmessage=e=>updateOverlay(e.data);}}catch(e){}
+window.addEventListener('message',e=>{
+  if(e.origin!==(params.get('origin')||location.origin))return;
+  if(e.data?.type==='CRICOVERLAY_MANHATTAN_CHART')updateOverlay(e.data.data);
+  else if(e.data?.type==='CRICOVERLAY_MANHATTAN_CHART_SHOW')showOverlay();
+  else if(e.data?.type==='CRICOVERLAY_MANHATTAN_CHART_HIDE')hideOverlay();
+});
+render();readStorage();
+requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;setVisible(visible);}));
+window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='i')showOverlay();if(e.key.toLowerCase()==='o')hideOverlay();});
+const endpoint=params.get('dataUrl');
+if(endpoint){async function poll(){try{const r=await fetch(endpoint,{cache:'no-store'});if(!r.ok)throw Error(r.status);updateOverlay(await r.json());}catch(e){console.warn('Manhattan chart live data unavailable',e);}finally{setTimeout(poll,1000);}}poll();}
+</script>
+</body>
+</html>
