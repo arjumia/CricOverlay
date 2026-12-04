@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const s=fs.readFileSync(new URL('../public/assets/js/tournament-scoring.js',import.meta.url),'utf8');
+const c=vm.createContext({});vm.runInContext(s.slice(s.indexOf('function stepScoreValue('),s.indexOf('function scoreField('))+s.slice(s.indexOf('function parseEditOvers('),s.indexOf('function openEditScore(')),c);
+test('numeric steppers clamp and overs cross six-ball boundary',()=>{assert.equal(c.stepScoreValue('0.5',20,true,1),'1.0');assert.equal(c.stepScoreValue('1.0',20,true,-1),'0.5');assert.equal(c.stepScoreValue('20.0',20,true,1),'20.0');assert.equal(c.stepScoreValue('0',99,false,-1),'0');assert.equal(c.stepScoreValue('99',99,false,1),'99');assert.equal(c.stepScoreValue('12',99,false,1),'13');});
+test('more runs has no range slider and uses shared numeric form',()=>{const m=s.slice(s.indexOf('function openMoreRuns('),s.indexOf('function parseEditOvers('));assert.ok(m.includes("scoreField(row,'RUNS',0,99)"));assert.ok(!m.includes("'range'"));assert.ok(s.includes('score-number-step'));});

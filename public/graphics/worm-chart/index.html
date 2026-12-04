@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,Helvetica,sans-serif}
 svg{display:block;width:100%;height:100%}
-text{font-family:Arial,Helvetica,sans-serif;font-weight:400}
+text{font-family:Arial,Helvetica,sans-serif;font-weight:600}
 #card{opacity:0;transform:translateY(18px);transform-origin:960px 540px;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
 #card.visible{opacity:1;transform:translateY(0)}
 .gridline{stroke:#B8D0C0;stroke-opacity:.23;stroke-width:1.5}
@@ -19,7 +19,7 @@ text{font-family:Arial,Helvetica,sans-serif;font-weight:400}
 .pointB{fill:#F4F7F4;stroke:#092F22;stroke-width:3}
 .wicketA{fill:#FF7A59;stroke:#FFFFFF;stroke-width:2.5}
 .wicketB{fill:#FF7A59;stroke:#FFFFFF;stroke-width:2.5}
-.wicketLabel{font-size:17px;font-weight:700;fill:#FFFFFF;paint-order:stroke;stroke:#092F22;stroke-width:4px;stroke-linejoin:round}
+.wicketLabel{font-size:20px;font-weight:700;fill:#FFFFFF;paint-order:stroke;stroke:#092F22;stroke-width:4px;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -39,17 +39,17 @@ text{font-family:Arial,Helvetica,sans-serif;font-weight:400}
   <rect id="headerAccentRight" x="1426" y="165" width="9" height="66" fill="#FFBD78"/>
   <text id="tournament" x="960" y="209" text-anchor="middle" font-size="43" fill="#FFFFFF">CRICKET TOURNAMENT 2026</text>
   <path id="venueLineLeft" d="M420 273H650" stroke="#FFBD78" stroke-width="2" fill="none"/>
-  <text id="venueStage" x="960" y="282" text-anchor="middle" font-size="27" fill="#FFFFFF">VENUE: VENUE  |  GROUP STAGE</text>
+  <text id="venueStage" x="960" y="282" text-anchor="middle" font-size="30" fill="#FFFFFF">VENUE: VENUE  |  GROUP STAGE</text>
   <path id="venueLineRight" d="M1270 273H1500" stroke="#FFBD78" stroke-width="2" fill="none"/>
 
   <!-- Legend and live score summaries -->
   <circle cx="430" cy="365" r="9" fill="#FFBD78"/>
-  <text id="teamAName" x="450" y="373" font-size="24" fill="#FFFFFF">TEAM A</text>
-  <text id="teamAScore" x="750" y="373" font-size="23" fill="#FFBD78">0/0</text>
+  <text id="teamAName" x="450" y="373" font-size="26" fill="#FFFFFF">TEAM A</text>
+  <text id="teamAScore" x="750" y="373" font-size="26" fill="#FFBD78">0/0</text>
 
   <circle cx="1060" cy="365" r="9" fill="#F4F7F4"/>
-  <text id="teamBName" x="1080" y="373" font-size="24" fill="#FFFFFF">TEAM B</text>
-  <text id="teamBScore" x="1380" y="373" font-size="23" fill="#FFFFFF">0/0</text>
+  <text id="teamBName" x="1080" y="373" font-size="26" fill="#FFFFFF">TEAM B</text>
+  <text id="teamBScore" x="1380" y="373" font-size="26" fill="#FFFFFF">0/0</text>
 
   <!-- Taller plot region -->
   <rect x="390" y="415" width="1140" height="390" fill="#092F22" fill-opacity=".28" stroke="#FFBD78" stroke-opacity=".6" stroke-width="1.5"/>
@@ -63,9 +63,9 @@ text{font-family:Arial,Helvetica,sans-serif;font-weight:400}
   <g id="wicketsB"></g>
   <g id="xLabels"></g>
   <g id="yLabels"></g>
-  <text x="960" y="870" font-size="20" text-anchor="middle" fill="#FFFFFF">OVERS</text>
-  <text x="330" y="610" font-size="22" text-anchor="middle" fill="#FFFFFF" transform="rotate(-90 330 610)">RUNS</text>
-  <text id="inningsLabel" x="960" y="910" font-size="19" text-anchor="middle" fill="#FFBD78">1ST INNINGS</text>
+  <text x="960" y="870" font-size="23" text-anchor="middle" fill="#FFFFFF">OVERS</text>
+  <text x="330" y="610" font-size="25" text-anchor="middle" fill="#FFFFFF" transform="rotate(-90 330 610)">RUNS</text>
+  <text id="inningsLabel" x="960" y="910" font-size="22" text-anchor="middle" fill="#FFBD78">1ST INNINGS</text>
 </g>
 </svg>
 
@@ -114,7 +114,7 @@ function drawAxes(maxOvers,maxRuns){
   for(let i=0;i<=ySteps;i++){
     const y=top+height-(i/ySteps)*height;
     addSvg(grid,'line',{x1:left,y1:y,x2:left+width,y2:y,class:'gridline'});
-    addSvg(yl,'text',{x:left-22,y:y+7,'text-anchor':'end',fill:'#FFFFFF','font-size':18},String(Math.round(maxRuns*i/ySteps)));
+    addSvg(yl,'text',{x:left-22,y:y+7,'text-anchor':'end',fill:'#FFFFFF','font-size':20},String(Math.round(maxRuns*i/ySteps)));
   }
   const gridEvery=maxOvers<=20?1:(maxOvers<=50?5:Math.ceil(maxOvers/10));
   const labelEvery=maxOvers<=50?1:Math.ceil(maxOvers/50);

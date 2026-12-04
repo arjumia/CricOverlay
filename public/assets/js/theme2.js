@@ -68,8 +68,8 @@ function renderThemeTwo(svg, score, phase=0) {
 
  label(String(score['live-bowl']||'').toUpperCase(),613,18,147,15,bowlInk,'start');
  const [fig,overs]=String(score['live-bowlstat']||'0-0 0.0').trim().split(/\s+/);
- label(fig,764,18,46,16,bowlInk);label('('+overs+')',810,18,32,11,bowlInk);
+ if(score.ballSpeed)label(score.ballSpeed+' KM/H',764,18,78,14,bowlInk);else{label(fig,764,18,46,16,bowlInk);label('('+overs+')',810,18,32,11,bowlInk);}
  (score.deliveries||[]).filter(Boolean).slice(-8).forEach((ball,i)=>{
-  const cx=623+23*i;node(svg,'circle',{cx,cy:35,r:9.5,fill:ball==='W'?'#841321':'#2375cb',stroke:'#ffffff66','stroke-width':.7});label(ball,cx-8,39,16,12);
+  const cx=623+23*i;node(svg,'circle',{cx,cy:35,r:10.5,fill:ball==='W'?'#bc1632':['4','6'].includes(ball)?'#218547':'#fff',stroke:'#ffffff66','stroke-width':.7});label(ball,cx-9,39,18,12,['W','4','6'].includes(ball)?'#fff':'#222');
  });
 }

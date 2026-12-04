@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const src=fs.readFileSync('public/assets/js/tournament-scoring.js','utf8');
+const broadcast=fs.readFileSync('public/assets/js/broadcast-view.js','utf8');
+const ctx=vm.createContext({});vm.runInContext(src.slice(src.indexOf('function fieldShots('),src.indexOf('function openFieldGraphic(')),ctx);
+test('boundary picker accepts recorded batter boundaries and excludes extras',()=>{const sc={deliveryHistory:[{label:'4'},{label:'6LB',boundary:0},{label:'Nb+6',boundary:6,batter:'A'},{label:'4B'},{label:'1'}]};assert.deepEqual(JSON.parse(JSON.stringify(ctx.boundaryOptions(sc))),[{index:0,runs:4,batter:''},{index:2,runs:6,batter:'A'}]);});
+test('wagon shots outside current delivery history are excluded',()=>{assert.equal(ctx.fieldShots({deliveryHistory:[{}],wagonShots:[{index:0},{index:1}]}).length,1)});
+test('field graphics use distinct ground and airborne trajectories without replacing score',()=>{assert.match(broadcast,/s\.runs===6\?`M\$\{cx\} \$\{cy\} Q/);assert.match(broadcast,/`M\$\{cx\} \$\{cy\} L/);const set=broadcast.match(/const replacements=new Set\(\[(.*?)\]\)/s)[1];assert.doesNotMatch(set,/WAGON|PLAYER POSITION/);});

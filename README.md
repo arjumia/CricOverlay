@@ -154,3 +154,47 @@ Weather is bottom-centered (560px wide, 65px bottom inset at 1920×1080). Points
 - Group standings exclude knockout matches. Weather refreshes every five minutes while selected. Bowler graphic tokens allow repeat animations. Backlogged transient graphics can be dropped to prioritize dismissals and milestones.
 - Replay recorder overlap increased to one-second intervals; rapid cancellation/retrigger or browser capture stalls may still require waiting for a complete window. Ads and replay receive actual playback completion through BroadcastChannel when controller and overlay share browser storage context; other encoders use existing timer fallback.
 - Undo snapshots store delivery counts rather than duplicated ball arrays; exact legacy prefixes are compacted on match open. Pending local sync stores change IDs rather than duplicate full tournaments. Existing browser quota, 3 MB request and 8 MB site-state caps remain; large installations require a storage architecture migration. DLS/abandoned match rules remain unsupported. Live encoder, weather network and browser capture were not integration-tested.
+
+### Scoring controls revision
+TEAM COLOR and SCORE controls removed; P1–P3 disabled. Uploaded striker/non-striker cards use live player data. Shared event animation scaled to 55%; score strip taller, boundary green, wicket red. BALL SPEED is a manual measured-speed dropdown; WAGON checkbox arms the WAGON button, which opens a field and directional run inputs. Wicket tick plus run button uses the existing confirmation workflow (nonzero completed runs with wicket require Run Out). Browser source uses a centered transparent 16:9 programme area; use 1920×1080 or fit to canvas. Live encoder compatibility and visual playback not verified.
+
+### Immediate wicket and score correction
+Wicket + run commits immediately. For run out, choose striker/non-striker first. Replacement batter selection automatically submits; UNDO WICKET reverses the committed delivery. MORE RUNS accepts 0–99 via input or slider. EDIT corrects totals and active player figures, with UNDO. It does not reconstruct missing historical deliveries or boundary counts; historical charts can be incomplete after corrections. Team matchup portraits no longer have circular backplates. Wagon remains manual directional runs entry.
+
+### Numeric score forms
+MORE RUNS uses a typed numeric field and visible up/down controls instead of a range slider. EDIT MATCH SCORE uses the same controls for all numeric fields; overs step by legal deliveries (0.5 to 1.0). Existing validation and save behavior are unchanged.
+
+### Edit score reference layout
+The EDIT MATCH SCORE dialog now follows the supplied blue gradient reference, with a 436px maximum width, compact field rows, and equal-width red CANCEL and green SAVE buttons. Numeric step controls appear inside fields on hover/focus (always on touch devices). Player selection and existing score validation are unchanged. MORE RUNS and other dialogs retain their previous styling.
+
+### Wagon and field positions
+Enable WAGON, click WAGON, select a recorded four or six and a direction, then CONFIRM. Repeat to mark additional boundaries or use HIDE GRAPHIC to return to the score alone. New deliveries retain batter and boundary metadata; older plain 4/6 records are selectable without a batter name. The perspective SVG draws ground fours and airborne sixes; this is not a WebGL simulation. PLAYER POSITION selects a fielding squad member and marks a point on the circular field. Confirm to show the compact left-side graphic, with the main scoreboard remaining visible. Marks are stored in the current innings. These graphics share the existing manual graphic slot. Live encoder/browser visual verification is not performed.
+
+### Field presentation update
+Player Position has no visible title; placement and size are unchanged. Wagon uses a projected oval turf with mowing stripes, boundary rope, inner circle, pitch, crease and wickets. It remains SVG, not photorealistic 3D. FOUR ends at the rope and SIX follows an airborne arc beyond it. The main scoreboard hides during FOUR, SIX, WICKET, FREE HIT and HAT-TRICK animations, then follows the normal score/card state. OUT and NOT OUT retain their previous behaviour.
+
+### Decision graphics
+D-PENDING, OUT and NOT OUT hide the main scoreboard in all three renderers. Pending remains visible until toggled or replaced; existing decision timing is unchanged. CPL renders pending independently of the hidden score frame.
+
+## Bowling speed placement
+Speed replaces bowling figures and overs within all three scoreboard renderers; disabling it restores figures. CPL prioritizes the bowling panel while speed is active.
+
+### Stadium wagon and per-delivery speed
+- Rear gallery tiers, aisles and crowd in the wagon SVG.
+- Clear measured speed and its checkbox after a successful delivery, before automatic graphic gating.
+- 124 automated tests passed; live encoder playback not tested.
+
+### Wagon field direction labels
+Removed the inner dashed ring and changed FOUR paths to cyan; SIX arcs remain orange. Added right-handed reference side and zone labels and aligned the picker directions. Boundary rope and pitch creases retained.
+
+### Wagon color update
+Solid white labels, green perimeter apron; live background remains transparent.
+
+### MCG-inspired wagon
+Updated stadium bowl, roof and light towers; scoring and shot geometry unchanged. Stylised SVG, not an exact architectural replica.
+
+### Drone wagon update
+Full oval boundary and 360-degree gallery in a high aerial SVG view. Other scoring and graphics unchanged.
+
+### Broadcast card readability
+Small SVG labels and fitted player/stat values are increased by approximately 10–15%, with regular weights changed to 600. Existing width fitting remains in place. Compact HTML card secondary labels and chart labels are also strengthened. Dense chart ticks, large titles, score strip, stadium geometry and event animation layouts are retained. Automated tests pass; live encoder visual testing has not been performed.

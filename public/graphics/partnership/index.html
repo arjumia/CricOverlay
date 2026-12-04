@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,Helvetica,sans-serif}
 svg{display:block;width:100%;height:100%}
-text{font-weight:400}
+text{font-weight:600}
 #graphic{opacity:0;transition:opacity .25s ease}
 #graphic.is-visible{opacity:1}
 #leftSide,#rightSide{transition:transform .55s cubic-bezier(.2,.75,.25,1),opacity .4s ease;opacity:0}
@@ -27,18 +27,18 @@ text{font-weight:400}
   <!-- Reduced-size compact partnership card, centered near the bottom -->
   <rect x="535" y="805" width="850" height="175" rx="4" fill="url(#panel)" stroke="#FFBD78" stroke-width="3"/>
   <rect x="735" y="817" width="450" height="42" rx="4" fill="url(#deep)" stroke="#FFBD78" stroke-width="2"/>
-  <text id="partnershipHeader" x="960" y="846" font-size="25" text-anchor="middle" fill="#FFFFFF">CURRENT PARTNERSHIP | 0 (0)</text>
+  <text id="partnershipHeader" x="960" y="846" font-size="28" text-anchor="middle" fill="#FFFFFF">CURRENT PARTNERSHIP | 0 (0)</text>
 
   <g id="leftSide">
-    <text id="b1name" x="735" y="900" font-size="27" text-anchor="middle" fill="#FFFFFF">PLAYER 01</text>
-    <text id="b1score" x="735" y="941" font-size="21" text-anchor="middle" fill="#FFBD78">00 | 00</text>
+    <text id="b1name" x="735" y="900" font-size="30" text-anchor="middle" fill="#FFFFFF">PLAYER 01</text>
+    <text id="b1score" x="735" y="941" font-size="24" text-anchor="middle" fill="#FFBD78">00 | 00</text>
   </g>
 
   <path d="M960 875V955" stroke="#FFBD78" stroke-width="2"/>
 
   <g id="rightSide">
-    <text id="b2name" x="1185" y="900" font-size="27" text-anchor="middle" fill="#FFFFFF">PLAYER 02</text>
-    <text id="b2score" x="1185" y="941" font-size="21" text-anchor="middle" fill="#FFBD78">00 | 00</text>
+    <text id="b2name" x="1185" y="900" font-size="30" text-anchor="middle" fill="#FFFFFF">PLAYER 02</text>
+    <text id="b2score" x="1185" y="941" font-size="24" text-anchor="middle" fill="#FFBD78">00 | 00</text>
   </g>
 </g>
 </g></svg>
@@ -57,7 +57,7 @@ const defaults=()=>({
   innings:1
 });
 let state=defaults(),ready=false,visible=!['0','false'].includes(params.get('visible'));
-function fit(id,value,max,size){
+function fit(id,value,max,size){size=Math.round(size*(size<=23?1.15:size<=32?1.10:1));
  const el=$(id);el.textContent=String(value??'').replace(/\s+/g,' ').trim().toUpperCase();el.style.fontSize=size+'px';
  const w=el.getComputedTextLength();if(w>max){el.style.fontSize=Math.max(12,size*max/w)+'px';}
 }

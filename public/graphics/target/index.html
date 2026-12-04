@@ -11,9 +11,9 @@ svg{display:block;width:100%;height:100%}
 text{font-family:Arial,Helvetica,sans-serif}
 #card{opacity:0;transform:translateY(18px);transform-origin:960px 540px;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
 #card.visible{opacity:1;transform:translateY(0)}
-.smallLabel{font-size:21px;letter-spacing:1.5px;fill:#FFBD78}
+.smallLabel{font-size:24px;letter-spacing:1.5px;fill:#FFBD78}
 .mainWhite{fill:#FFFFFF}
-.value{font-weight:400;fill:#FFFFFF}
+.value{font-weight:600;fill:#FFFFFF}
 </style>
 </head>
 <body>
@@ -39,7 +39,7 @@ text{font-family:Arial,Helvetica,sans-serif}
   <text id="tournament" x="960" y="207" text-anchor="middle" font-size="43" fill="#FFFFFF">CRICKET TOURNAMENT 2026</text>
 
   <path id="venueLineLeft" d="M350 276H620" stroke="#FFBD78" stroke-width="2.5" fill="none"/>
-  <text id="venueStage" x="960" y="284" text-anchor="middle" font-size="27" fill="#FFFFFF">VENUE: —  |  GROUP STAGE</text>
+  <text id="venueStage" x="960" y="284" text-anchor="middle" font-size="30" fill="#FFFFFF">VENUE: —  |  GROUP STAGE</text>
   <path id="venueLineRight" d="M1300 276H1570" stroke="#FFBD78" stroke-width="2.5" fill="none"/>
 
   <!-- Teams -->
@@ -51,17 +51,17 @@ text{font-family:Arial,Helvetica,sans-serif}
 
   <!-- Main target panel -->
   <rect x="430" y="485" width="1060" height="250" rx="10" fill="url(#deep)" stroke="#FFBD78" stroke-width="3"/>
-  <text x="960" y="540" text-anchor="middle" class="smallLabel" font-size="29">TARGET</text>
+  <text x="960" y="540" text-anchor="middle" class="smallLabel" font-size="32">TARGET</text>
   <text id="targetValue" x="960" y="665" text-anchor="middle" font-size="116" font-weight="400" fill="#FFFFFF">0</text>
-  <text id="targetMessage" x="960" y="710" text-anchor="middle" font-size="27" fill="#FFBD78">TARGET WILL BE SET AFTER 1ST INNINGS</text>
+  <text id="targetMessage" x="960" y="710" text-anchor="middle" font-size="30" fill="#FFBD78">TARGET WILL BE SET AFTER 1ST INNINGS</text>
 
   <!-- Single footer shape with separate divider lines -->
   <g id="chaseStats">
     <rect x="410" y="770" width="1100" height="112" rx="10" fill="url(#deep)" stroke="#FFBD78" stroke-width="2.5"/>
     <path d="M777 788V864 M1143 788V864" stroke="#FFBD78" stroke-width="2.5" fill="none"/>
-    <text id="currentScoreLabel" x="593" y="835" text-anchor="middle" class="value" font-size="25">CURRENT SCORE: 0/0</text>
-    <text id="runsRequiredLabel" x="960" y="835" text-anchor="middle" class="value" font-size="25">RUNS REQUIRED: 0</text>
-    <text id="oversLeftLabel" x="1327" y="835" text-anchor="middle" class="value" font-size="25">OVERS LEFT: 20.0</text>
+    <text id="currentScoreLabel" x="593" y="835" text-anchor="middle" class="value" font-size="28">CURRENT SCORE: 0/0</text>
+    <text id="runsRequiredLabel" x="960" y="835" text-anchor="middle" class="value" font-size="28">RUNS REQUIRED: 0</text>
+    <text id="oversLeftLabel" x="1327" y="835" text-anchor="middle" class="value" font-size="28">OVERS LEFT: 20.0</text>
   </g>
 </g>
 </svg>

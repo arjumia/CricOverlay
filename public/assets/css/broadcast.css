@@ -79,3 +79,19 @@
 #graphic.weather-card{top:auto;bottom:6.018519vh!important;transform:translateX(-50%);width:29.166667vw;max-height:84vh;font-size:min(1.3vw,2.311111vh)}
 #graphic.weather-card.enter{animation:weather-bottom-in .4s ease both}
 @keyframes weather-bottom-in{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* Slightly taller score strip, within the 16:9 programme area. */
+#broadcast-output #frame,#broadcast-output[data-theme=cpl] #frame,#broadcast-output[data-theme=theme2] #frame{height:10%;aspect-ratio:auto}#broadcast-output #theme-two-bar{height:100%;width:100%}#broadcast-output[data-theme=theme2] #theme-two-bar{display:block}#broadcast-output #frame canvas{height:100%}
+
+#broadcast-output #graphic.points-table{width:68.75%;height:75.925926%;padding:3.240741% 4.6875%}#broadcast-output #graphic.weather-card{width:29.166667%;bottom:6.018519%!important}#broadcast-output #broadcast-speed{right:2%;bottom:15%;z-index:4}
+#broadcast-output #graphic.wagon-3d,#broadcast-output #graphic.field-position{background:transparent;border:0;box-shadow:none;border-radius:0;max-height:none;bottom:15%;top:auto;color:white}#broadcast-output #graphic.wagon-3d{width:43%;left:50%}#broadcast-output #graphic.field-position{width:16%;left:2%;transform:none}#broadcast-output #graphic.field-position.enter{animation:field-position-in .4s ease both}#broadcast-output #graphic.wagon-3d h2,#broadcast-output #graphic.field-position h2{background:#092F22;color:#FFBD78;border:1px solid #FFBD78;text-align:center;font-size:clamp(9px,1.1vw,20px);padding:.3em}#broadcast-output #graphic.wagon-3d svg,#broadcast-output #graphic.field-position svg{display:block;width:100%;height:auto}.field-shot-new{stroke-dasharray:1;stroke-dashoffset:1;animation:field-shot-draw 1.2s ease-out forwards}@keyframes field-shot-draw{to{stroke-dashoffset:0}}@keyframes field-position-in{from{opacity:0;transform:translateX(-15px)}to{opacity:1;transform:none}}
+
+/* Readable broadcast card typography; preserve card dimensions and motion. */
+#broadcast-output #graphic:not(.wagon-3d):not(.field-position),#broadcast-output #graphic:not(.wagon-3d):not(.field-position) :is(h2,h3,.line,.profile-info,.squad-team,.leader-name,.leader-value,.leader-team,.leader-sub,.leader-stats,.points-cell,.points-meta,.points-title,.weather-details,.weather-temp,.utility-subtitle){font-weight:600}
+#broadcast-output #graphic .profile-info p{font-size:.95em}
+#broadcast-output #graphic .squad-team ol{font-size:.91em}
+#broadcast-output #graphic.leader .leader-team,#broadcast-output #graphic.leader .leader-sub{font-size:.88em}
+#broadcast-output #graphic.leader .leader-stats{font-size:.85em}
+#broadcast-output #graphic.weather-card .weather-details{font-size:.92em}
+#broadcast-output #graphic .chart-body text{font-weight:600}
+#broadcast-output #graphic .chart-body .chart-label{font-size:11px}

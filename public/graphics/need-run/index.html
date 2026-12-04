@@ -8,11 +8,11 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,Helvetica,sans-serif}
 svg{display:block;width:100%;height:100%}
-text{font-family:Arial,Helvetica,sans-serif;font-weight:400}
+text{font-family:Arial,Helvetica,sans-serif;font-weight:600}
 #card{opacity:0;transform:translateY(18px);transform-origin:960px 540px;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
 #card.visible{opacity:1;transform:translateY(0)}
-.label{font-size:23px;letter-spacing:1.2px;fill:#FFBD78}
-.value{font-weight:400;fill:#FFFFFF}
+.label{font-size:26px;letter-spacing:1.2px;fill:#FFBD78}
+.value{font-weight:600;fill:#FFFFFF}
 </style>
 </head>
 <body>
@@ -38,7 +38,7 @@ text{font-family:Arial,Helvetica,sans-serif;font-weight:400}
   <text id="tournament" x="960" y="207" text-anchor="middle" font-size="43" fill="#FFFFFF">CRICKET TOURNAMENT 2026</text>
 
   <path id="venueLineLeft" d="M350 276H620" stroke="#FFBD78" stroke-width="2.5" fill="none"/>
-  <text id="venueStage" x="960" y="284" text-anchor="middle" font-size="27" fill="#FFFFFF">VENUE: —  |  GROUP STAGE</text>
+  <text id="venueStage" x="960" y="284" text-anchor="middle" font-size="30" fill="#FFFFFF">VENUE: —  |  GROUP STAGE</text>
   <path id="venueLineRight" d="M1300 276H1570" stroke="#FFBD78" stroke-width="2.5" fill="none"/>
 
   <!-- Team versus team -->
@@ -50,17 +50,17 @@ text{font-family:Arial,Helvetica,sans-serif;font-weight:400}
 
   <!-- Main need-runs panel -->
   <rect x="430" y="485" width="1060" height="250" rx="10" fill="url(#deep)" stroke="#FFBD78" stroke-width="3"/>
-  <text x="960" y="540" text-anchor="middle" class="label" font-size="30">NEED RUNS</text>
+  <text x="960" y="540" text-anchor="middle" class="label" font-size="33">NEED RUNS</text>
   <text id="runsNeeded" x="960" y="665" text-anchor="middle" font-size="122" fill="#FFFFFF">0</text>
-  <text id="needMessage" x="960" y="710" text-anchor="middle" font-size="27" fill="#FFBD78">WAITING FOR 2ND INNINGS</text>
+  <text id="needMessage" x="960" y="710" text-anchor="middle" font-size="30" fill="#FFBD78">WAITING FOR 2ND INNINGS</text>
 
   <!-- One continuous footer with two divider lines -->
   <g id="footer">
     <rect x="410" y="770" width="1100" height="112" rx="10" fill="url(#deep)" stroke="#FFBD78" stroke-width="2.5"/>
     <path d="M777 788V864 M1143 788V864" stroke="#FFBD78" stroke-width="2.5" fill="none"/>
-    <text id="currentScoreLabel" x="593" y="835" text-anchor="middle" class="value" font-size="25">CURRENT SCORE: 0/0</text>
-    <text id="ballsLeftLabel" x="960" y="835" text-anchor="middle" class="value" font-size="25">BALLS LEFT: 120</text>
-    <text id="requiredRateLabel" x="1327" y="835" text-anchor="middle" class="value" font-size="25">REQUIRED RR: —</text>
+    <text id="currentScoreLabel" x="593" y="835" text-anchor="middle" class="value" font-size="28">CURRENT SCORE: 0/0</text>
+    <text id="ballsLeftLabel" x="960" y="835" text-anchor="middle" class="value" font-size="28">BALLS LEFT: 120</text>
+    <text id="requiredRateLabel" x="1327" y="835" text-anchor="middle" class="value" font-size="28">REQUIRED RR: —</text>
   </g>
 </g>
 </svg>
