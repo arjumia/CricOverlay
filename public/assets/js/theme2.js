@@ -41,11 +41,11 @@ function renderThemeTwo(svg, score, phase=0) {
  for(const [x,w,id] of [[0,431,'bat'],[431,172,'mid'],[603,325,'bowl']])node(svg,'rect',{x,width:w,height:48,fill:'url(#t2-'+id+')'});
  for(const x of [81,199,846])node(svg,'path',{d:'M'+x+' 0v48',stroke:'#ffffff','stroke-opacity':.38});
  function label(value,x,y,w,size,fill='#fff',anchor='middle'){
-  const n=node(svg,'text',{x:anchor==='start'?x:x+w/2,y,fill,'text-anchor':anchor,'font-family':'Arial, sans-serif','font-weight':size>=14?600:400,'font-size':size},String(value??''));
+  const n=node(svg,'text',{x:anchor==='start'?x:x+w/2,y,fill,'text-anchor':anchor,'font-family':'Arial, sans-serif','font-weight':size>=12?600:400,'font-size':size},String(value??''));
   if(n.getComputedTextLength()>w){n.setAttribute('textLength',w);n.setAttribute('lengthAdjust','spacingAndGlyphs')}return n;
  }
  function team(value,x,ink){const words=String(value||'').toUpperCase().split(/\s+/);const cut=Math.ceil(words.length/2);
-  label(words.slice(0,cut).join(' '),x,words.length>1?23:28,76,10,ink);if(words.length>1)label(words.slice(cut).join(' '),x,35,76,10,ink)}
+  label(words.slice(0,cut).join(' '),x,words.length>1?23:28,76,14,ink);if(words.length>1)label(words.slice(cut).join(' '),x,35,76,14,ink)}
  team(score.batting||score.team1,2,batInk);team(score.bowling||score.team2,849,bowlInk);
  label(score['live-total'],84,25,112,23,custom(reverse?1:0)?batInk:'#ffd143');label('OVERS '+String(score['live-overs']||'').split('/')[0].trim(),84,40,112,11,custom(reverse?1:0)?batInk:'#e7eaf3');
  for(const [i,y] of [[1,18],[2,40]]){
@@ -70,6 +70,6 @@ function renderThemeTwo(svg, score, phase=0) {
  const [fig,overs]=String(score['live-bowlstat']||'0-0 0.0').trim().split(/\s+/);
  if(score.ballSpeed)label(score.ballSpeed+' KM/H',764,18,78,14,bowlInk);else{label(fig,764,18,46,16,bowlInk);label('('+overs+')',810,18,32,11,bowlInk);}
  (score.deliveries||[]).filter(Boolean).slice(-8).forEach((ball,i)=>{
-  const cx=623+23*i;node(svg,'circle',{cx,cy:35,r:10.5,fill:ball==='W'?'#bc1632':['4','6'].includes(ball)?'#218547':'#fff',stroke:'#ffffff66','stroke-width':.7});label(ball,cx-9,39,18,12,['W','4','6'].includes(ball)?'#fff':'#222');
+  const cx=623+23*i;node(svg,'circle',{cx,cy:35,r:10.5,fill:ball==='W'?'#bc1632':ball==='4'?'#1764d8':ball==='6'?'#000000':'#fff',stroke:'#ffffff66','stroke-width':.7});label(ball,cx-9,39,18,12,['W','4','6'].includes(ball)?'#fff':'#222');
  });
 }

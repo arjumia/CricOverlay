@@ -198,3 +198,19 @@ Full oval boundary and 360-degree gallery in a high aerial SVG view. Other scori
 
 ### Broadcast card readability
 Small SVG labels and fitted player/stat values are increased by approximately 10–15%, with regular weights changed to 600. Existing width fitting remains in place. Compact HTML card secondary labels and chart labels are also strengthened. Dense chart ticks, large titles, score strip, stadium geometry and event animation layouts are retained. Automated tests pass; live encoder visual testing has not been performed.
+
+### Latest scoring controls
+- Actual delivery circles only; white normal, red wicket, blue four, black six.
+- Wagon button toggles the field; new recorded boundaries prompt for direction and save only on confirmation.
+- Selected ball speed remains armed until switched off, and appears after a recorded delivery.
+- Automatic cards and timed event animations use six-second slots; manual stat cards toggle, decision pending persists until changed.
+- Toss uses static text overlay; tour boundaries card and scoring preview ticker revised.
+
+### Edge layout update
+Full browser viewport scoreboard, bottom aligned across themes, filtered blank delivery labels, larger team names, centered scoring dialogs and versioned assets. Browser visual check was blocked by the environment.
+
+### Delivery background update
+Removed the solid purple delivery patch from the reference renderer and retouched the baked-in circles in its background image. Dynamic circle colors and scoring logic are unchanged.
+
+### Tour boundaries alignment
+Left-aligned header, tournament name and statistics columns, with two vertical text separators. Scoring preview ticker remains unchanged.

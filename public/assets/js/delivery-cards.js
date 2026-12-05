@@ -34,7 +34,7 @@ function deliveryCards(before, after) {
 }
 
 // Keep important automatic cues in order, even if another ball is scored quickly.
-function automaticCardDuration(c){return c.milestoneEvent?6000:['WICKET','BOUNDARY','FREE HIT','FOUR ANIMATION','SIX ANIMATION','WICKET ANIMATION'].includes(c.title)?4450:['BOUNDARY','DELIVERY','FREE HIT'].includes(c.title)?2200:4500;}
+function automaticCardDuration(c){return 6000;}
 let automaticCueSerial=0;
 function queueDeliveryCards(previous,incoming,now){
  let start=previous?.start??now, cards=[...(previous?.cards||[])];

@@ -31,10 +31,10 @@ body{font-family:Arial,Helvetica,sans-serif}
 .particles{position:absolute;inset:0;overflow:hidden}
 .particles i{position:absolute;left:50%;top:50%;width:clamp(5px,.8vw,11px);height:clamp(5px,.8vw,11px);
  background:var(--c);border-radius:2px;box-shadow:0 0 15px var(--c);opacity:0;transform:translate(-50%,-50%) scale(.1)}
-.fx.play .word{animation:wordIn .9s cubic-bezier(.16,1,.3,1) .16s both,wordOut .72s cubic-bezier(.7,0,.84,0) 3.65s forwards}
-.fx.play .ring{animation:ringIn 1.15s cubic-bezier(.12,.8,.2,1) .05s both,ringOut .75s ease-in 3.55s forwards}
+.fx.play .word{animation:wordIn .9s cubic-bezier(.16,1,.3,1) .16s both,wordOut .72s cubic-bezier(.7,0,.84,0) 5.28s forwards}
+.fx.play .ring{animation:ringIn 1.15s cubic-bezier(.12,.8,.2,1) .05s both,ringOut .75s ease-in 5.15s forwards}
 .fx.play .flash{animation:flash .5s ease-out .28s both}
-.fx.play .particles i{animation:particle 1.55s cubic-bezier(.12,.7,.25,1) var(--d) both,particleOut .55s ease-in 3.55s forwards}
+.fx.play .particles i{animation:particle 1.55s cubic-bezier(.12,.7,.25,1) var(--d) both,particleOut .55s ease-in 5.15s forwards}
 @keyframes wordIn{
  0%{opacity:0;transform:translateY(7vh) scale(.35) skewX(-12deg);filter:blur(16px)}
  58%{opacity:1;transform:translateY(-1.5vh) scale(1.12) skewX(2deg);filter:blur(0)}
@@ -47,6 +47,7 @@ body{font-family:Arial,Helvetica,sans-serif}
 @keyframes flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 @keyframes particle{0%{opacity:0;transform:translate(-50%,-50%) scale(.1) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.25) rotate(520deg)}}
 @keyframes particleOut{to{opacity:0;filter:blur(5px)}}
+.fx.play.pending .word{animation:wordIn .9s cubic-bezier(.16,1,.3,1) .16s both}.fx.play.pending .ring{animation:ringIn 1.15s cubic-bezier(.12,.8,.2,1) .05s both}
 </style>
 </head>
 <body>
@@ -59,7 +60,7 @@ body{font-family:Arial,Helvetica,sans-serif}
 (()=>{
 const fx=document.getElementById('fx'),holder=document.getElementById('particles'),word=document.getElementById('word');
 const params=new URLSearchParams(location.search),match=params.get('match')||'demo';
-const labels={four:'FOUR!',six:'SIX!',wicket:'WICKET',freehit:'FREE HIT',out:'OUT',notout:'NOT OUT',hattrick:'HAT-TRICK BALL'};
+const labels={four:'FOUR!',six:'SIX!',wicket:'WICKET',freehit:'FREE HIT',out:'OUT',notout:'NOT OUT',hattrick:'HAT-TRICK BALL',pending:'DECISION PENDING'};
 const fixedEvent='wicket';
 const queue=[],seen=new Set(); let timer=null;
 for(let i=0;i<42;i++){
@@ -73,7 +74,7 @@ for(let i=0;i<42;i++){
   holder.appendChild(p);
  }
 
-function next(){if(timer!==null||!queue.length)return;const m=queue.shift();word.textContent=labels[m.event];word.classList.toggle('long',m.event==='hattrick');fx.classList.remove('play');void fx.offsetWidth;fx.classList.add('play');timer=setTimeout(()=>{fx.classList.remove('play');timer=null;next()},4450)}
+function next(){if(timer!==null||!queue.length)return;const m=queue.shift();word.textContent=labels[m.event];word.classList.toggle('long',['hattrick','pending'].includes(m.event));fx.classList.remove('play');void fx.offsetWidth;fx.classList.add('play');fx.classList.toggle('pending',m.event==='pending');if(m.event!=='pending')timer=setTimeout(()=>{fx.classList.remove('play');timer=null;next()},6000)}
 function receive(m){if(!m||m.type!=='CRICOVERLAY_ANIMATION'||m.match!==match||!(params.get('live')==='1'?Object.hasOwn(labels,m.event):m.event===fixedEvent)||typeof m.id!=='string'||seen.has(m.id))return;seen.add(m.id);if(seen.size>500)seen.delete(seen.values().next().value);if(params.get('live')==='1')stop();queue.push(m);next()}
 function stop(){clearTimeout(timer);timer=null;queue.length=0;fx.classList.remove('play')}
 if(params.get('live')!=='1')try{const channel=new BroadcastChannel('cricoverlay.animations.'+match);channel.onmessage=e=>receive(e.data);window.animationChannel=channel}catch(e){}
