@@ -8,7 +8,7 @@ function themeTwoScore(data){
 function themeTwoMessages(s){
  if(s.card?.kind==='scoreboard-info'&&s.card.message)return [s.card.message];
  if(s.inningsStarted===false)return ['WAITING FOR FIRST BALL',...(s.preMatch||[])];
- const lines=[],chase=s.chase;
+ const lines=s.freeHit?['FREE HIT NEXT BALL']:[],chase=s.chase;
  if(s.inningsEnded)lines.push(s.target&&chase?.[0]===0?'TARGET REACHED':'INNINGS COMPLETE');
  if(s.target)lines.push('TARGET: '+s.target);
  if(chase&&!s.inningsEnded){

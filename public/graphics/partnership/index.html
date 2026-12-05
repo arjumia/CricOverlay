@@ -12,32 +12,14 @@ text{font-weight:600}
 #graphic{opacity:0;transition:opacity .25s ease}
 #graphic.is-visible{opacity:1}
 #leftSide,#rightSide{transition:transform .55s cubic-bezier(.2,.75,.25,1),opacity .4s ease;opacity:0}
-#leftSide{transform:translateX(-70px)}
-#rightSide{transform:translateX(70px)}
+#leftSide{transform:translateX(-16px)}
+#rightSide{transform:translateX(16px)}
 #graphic.is-visible #leftSide,#graphic.is-visible #rightSide{transform:translateX(0);opacity:1}
 </style>
 </head>
 <body>
 <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Compact current partnership overlay">
-<g id="replacementPosition" transform="translate(0 88.8)"><g id="graphic">
-  <!-- Reduced-size compact partnership card, centered near the bottom -->
-  <rect x="680" y="700" width="560" height="140" rx="0" fill="#155B38" stroke="#FFBD78" stroke-width="2"/>
-  <rect x="735" y="708" width="450" height="32" rx="0" fill="#155B38" stroke="#FFBD78" stroke-width="2"/>
-  <text id="partnershipHeader" x="960" y="731" font-size="23" text-anchor="middle" fill="#FFFFFF">CURRENT PARTNERSHIP | 0 (0)</text>
-
-  <g id="leftSide">
-    <text id="b1name" x="820" y="777" font-size="25" text-anchor="middle" fill="#FFFFFF">PLAYER 01</text>
-    <text id="b1score" x="820" y="813" font-size="23" text-anchor="middle" fill="#FFFFFF">00 | 00</text>
-  </g>
-
-  <path d="M960 748V832" stroke="#FFBD78" stroke-width="2"/>
-
-  <g id="rightSide">
-    <text id="b2name" x="1100" y="777" font-size="25" text-anchor="middle" fill="#FFFFFF">PLAYER 02</text>
-    <text id="b2score" x="1100" y="813" font-size="23" text-anchor="middle" fill="#FFFFFF">00 | 00</text>
-  </g>
-</g>
-</g></svg>
+<g id="replacementPosition" transform="translate(0 88.8)"><g id="graphic"><rect x="46" y="678" width="520" height="162" rx="8" fill="#102C22" stroke="#416851" stroke-width="1.5"/><path d="M47 720V686Q47 679 55 679H557Q565 679 565 686V720Z" fill="#163F2F"/><rect x="61" y="689" width="4" height="20" rx="1.5" fill="#8EE2AC"/><text x="73" y="700" font-size="21" text-anchor="start" style="fill:#8EE2AC">PARTNERSHIP</text><path d="M371 733V826" stroke="#315641"/><g id="leftSide"><text id="b1name" x="68" y="751" font-size="25" text-anchor="start" style="fill:#EDF7EF">PLAYER 01</text><text id="b1score" x="353" y="751" font-size="24" text-anchor="end" style="fill:#EDF7EF">0 (0)</text></g><g id="rightSide"><text id="b2name" x="68" y="801" font-size="25" text-anchor="start" style="fill:#EDF7EF">PLAYER 02</text><text id="b2score" x="353" y="801" font-size="24" text-anchor="end" style="fill:#EDF7EF">0 (0)</text></g><text id="partnershipTotal" x="544" y="756" font-size="38" text-anchor="end" style="fill:#8EE2AC">0</text><text id="partnershipBalls" x="544" y="808" font-size="17" text-anchor="end" style="fill:#EDF7EF">FROM 0 BALLS</text></g></g></svg>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -59,11 +41,12 @@ function fit(id,value,max,size){size=Math.round(size*(size<=23?1.15:size<=32?1.1
 }
 function calcSR(r,b){return b>0?100*r/b:0;}
 function render(){
- fit('b1name',state.batter1Name||'PLAYER 01',250,25);
- fit('b2name',state.batter2Name||'PLAYER 02',250,25);
- $('b1score').textContent=`${fmt(state.batter1Runs).padStart(2,"0")} | ${fmt(state.batter1Balls).padStart(2,"0")}`;
- $('b2score').textContent=`${fmt(state.batter2Runs).padStart(2,"0")} | ${fmt(state.batter2Balls).padStart(2,"0")}`;
- fit('partnershipHeader',`CURRENT PARTNERSHIP | ${fmt(state.partnershipRuns)} (${fmt(state.partnershipBalls)})`,430,23);
+ fit('b1name',state.batter1Name||'PLAYER 01',190,23);
+ fit('b2name',state.batter2Name||'PLAYER 02',190,23);
+ fit('b1score',`${fmt(state.batter1Runs)} (${fmt(state.batter1Balls)})`,85,22);
+ fit('b2score',`${fmt(state.batter2Runs)} (${fmt(state.batter2Balls)})`,85,22);
+ fit('partnershipTotal',fmt(state.partnershipRuns),155,38);
+ fit('partnershipBalls',`FROM ${fmt(state.partnershipBalls)} BALLS`,155,17);
 }
 function setVisible(v){visible=!!v;if(ready)$('graphic').classList.toggle('is-visible',visible);}
 window.showOverlay=()=>setVisible(true);

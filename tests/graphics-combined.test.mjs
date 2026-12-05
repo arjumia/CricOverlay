@@ -46,25 +46,23 @@ for(const chart of ['worm-chart','manhattan-chart'])test(`${chart}: both team na
 // Original: mini-left-alignment.test.mjs
 {
 const read=p=>readFileSync(p,'utf8');
-test('Left headers, names and first stats start at the same 22px card inset',()=>{
- for(const [card,x,id] of [['last-wicket',82,'fours'],['milestone',702,'stat1'],['bowler-stats',82,'overs'],['tour-boundaries',82,'fours']]){
+test('Standard compact SVG cards use the left slot and milestone is centered',()=>{
+ for(const card of ['last-wicket','bowler-stats','partnership','tour-boundaries','milestone']){
   const h=read(`public/graphics/${card}/index.html`);
-  assert.match(h,new RegExp(`<text x="${x}" y="723"[^>]*text-anchor="start"`));
-  assert.match(h,new RegExp(`id="name" x="${x}"`));
-  assert.match(h,new RegExp(`id="${id}" x="${x}"[^>]*text-anchor="start"`));
+  const x=card==='milestone'?700:46;
+  assert.match(h,new RegExp(`<rect x="${x}" y="678" width="520" height="162"`));
+  assert.match(h,/translate\(0 88\.8\)/);
  }
-});
-test('Bowler card is centered, and leader left texts share one padding',()=>{
- const h=read('public/graphics/bowler-stats/index.html');assert.match(h,/translate\(-620 88\.8\)/);assert.match(h,/#graphic\.show\{[^}]*translateX\(1240px\)/);
- const css=read('public/assets/css/broadcast.css');assert.match(css,/\.leader h2\{[^}]*padding-left:1\.145833cqw/);assert.match(css,/\.leader-main\{[^}]*padding:[^;]*1\.145833cqw/);assert.match(css,/\.leader-stat:first-child\{[^}]*padding-left:1\.145833cqw/);
+ const css=read('public/assets/css/broadcast.css');
+ assert.match(css,/left:calc\(\(100cqw - min\(100cqw,177\.7778cqh\)\)\/2/);
 });
 }
 
 // Original: uniform-mini.test.mjs
 {
 const read=p=>readFileSync(p,'utf8');
-test('Horizontal mini SVG cards use a 560 by 140 outer frame',()=>{for(const name of ['last-wicket','milestone','bowler-stats','tour-boundaries','partnership']){const h=read(`public/graphics/${name}/index.html`);assert.match(h,/<rect[^>]*width="560" height="140"[^>]*fill="#155B38"/);}});
-test('HTML leader and weather cards share proportional 560 by 140 dimensions',()=>{const css=read('public/assets/css/broadcast.css');assert.match(css,/#broadcast-output #graphic:is\(\.leader,\.weather-card\)\{\s*width:29\.1666667%;height:12\.962963%/);});
+test('Horizontal mini SVG cards use the same dark 520 by 162 frame',()=>{for(const name of ['last-wicket','milestone','bowler-stats','tour-boundaries','partnership']){const h=read(`public/graphics/${name}/index.html`);assert.match(h,/<rect[^>]*width="520" height="162"[^>]*fill="#102C22"/);}});
+test('HTML leader and weather cards share proportional 520 by 162 dimensions',()=>{const css=read('public/assets/css/broadcast.css');assert.match(css,/#broadcast-output #graphic:is\(\.leader,\.weather-card\)\{\s*width:min\(27\.083333cqw,48\.148148cqh\);height:min\(15cqh,8\.4375cqw\)/);});
 }
 
 // Original: graphics-audit-regression.test.mjs
@@ -72,18 +70,18 @@ test('HTML leader and weather cards share proportional 560 by 140 dimensions',()
 const read=p=>fs.readFileSync(p,'utf8'),b=read('public/assets/js/broadcast-view.js'),s=read('public/assets/js/tournament-scoring.js'),css=read('public/assets/css/broadcast.css');
 const mini=['LAST WICKET','TOP RUN SCORER','TOP WICKET TAKER','PARTNERSHIP','MILESTONE','BOWLER STATS','BATTING STATS','LAST DISMISSAL','BATTING MILESTONE','FIVE-WICKET HAUL','BOWLING MILESTONE','TEAM MILESTONE','TOUR BOUNDARIES','WEATHER'];
 test('All compact stats keep the live score in every theme, including an auto card over a manual replacement',()=>{let card=null;const frame={hidden:false},root={dataset:{theme:'reference'},classList:{toggle(){}}};const replacements=vm.runInNewContext(b.match(/const replacements=(new Set\(\[[^\]]+\]\))/)[1]);const controller=vm.runInNewContext(s.match(/const replacementGraphics=(new Set\(\[[^\]]+\]\))/)[1]);const c=vm.createContext({currentCard:()=>card,$:()=>frame,replacements,root,animationEvent:()=>null});vm.runInContext(b.slice(b.indexOf('function isCompactCard('),b.indexOf('function draw(')),c);for(const theme of ['reference','theme2','cpl']){root.dataset.theme=theme;for(const title of mini){card={title};assert.equal(replacements.has(title),false);assert.equal(controller.has(title),false);for(const scoreVisible of [true,false]){c.syncFrame({inningsStarted:true,scoreVisible});assert.equal(frame.hidden,false,title)}}card={title:'MATCH SUMMARY'};c.syncFrame({inningsStarted:true,scoreVisible:true});assert.equal(frame.hidden,true);card={title:'WEATHER'};c.syncFrame({inningsStarted:true,scoreVisible:true,customText:'NEWS'});assert.equal(frame.hidden,true)}});
-test('Rapid graphics switching exposes at most one iframe; clear hides all',()=>{const frames=['last-wicket-frame','worm-frame','manhattan-frame'].map(id=>{const classes=new Set();return {id,classList:{contains:k=>classes.has(k),toggle(k,v){if(v)classes.add(k);else classes.delete(k)}}}});const ctx=vm.createContext({root:{querySelectorAll:()=>frames}});vm.runInContext(b.slice(b.indexOf('function setGraphicSurface('),b.indexOf('// Fit actual text')),ctx);for(const id of ['last-wicket-frame','worm-frame','manhattan-frame','last-wicket-frame',null]){ctx.setGraphicSurface(id);assert.deepEqual(frames.filter(f=>f.classList.contains('graphic-active')).map(f=>f.id),id?[id]:[])}assert.match(css,/iframe\{visibility:hidden\}/);assert.match(css,/iframe\.graphic-active\{visibility:visible\}/)});
+test('Rapid graphics switching exposes at most one iframe; clear hides all',()=>{const frames=['last-wicket-frame','worm-frame','manhattan-frame'].map(id=>{const classes=new Set();return {id,classList:{contains:k=>classes.has(k),toggle(k,v){if(v)classes.add(k);else classes.delete(k)}}}});const ctx=vm.createContext({root:{querySelectorAll:()=>frames}});vm.runInContext(b.slice(b.indexOf('function setGraphicSurface('),b.indexOf('// Fit actual text')),ctx);for(const id of ['last-wicket-frame','worm-frame','manhattan-frame','last-wicket-frame',null]){ctx.setGraphicSurface(id);assert.deepEqual(frames.filter(f=>f.classList.contains('graphic-active')).map(f=>f.id),id?[id]:[])}assert.match(css,/iframe\{[^}]+visibility:hidden\}/);assert.match(css,/iframe\.graphic-active\{visibility:visible\}/)});
 test('Manhattan labels have a bounded width smaller than their paired bar spacing',()=>{const src=read('public/graphics/manhattan-chart/index.html');const node=()=>({attrs:{},children:[],setAttribute(k,v){this.attrs[k]=v},getComputedTextLength(){return String(this.textContent).length*12},replaceChildren(){this.children=[]},appendChild(x){this.children.push(x)}});const c=vm.createContext({document:{createElementNS:node},num:Number});vm.runInContext(src.slice(src.indexOf('function addSvg('),src.indexOf('function drawAxes('))+src.slice(src.indexOf('function drawBars('),src.indexOf('function drawWicketMarks(')),c);const a=node(),z=node(),slot=1140/50;c.drawBars(a,Array(50).fill(25),50,30,'barA',-slot*.22);c.drawBars(z,Array(50).fill(23),50,30,'barB',slot*.22);const labels=[...a.children.filter((_,i)=>i%2),...z.children.filter((_,i)=>i%2)];assert.equal(labels.length,100);for(const l of labels)assert.ok(Number(l.attrs.textLength)<=slot*.40)});
 }
 
 // Original: edge-layout.test.mjs
 {
 const css=fs.readFileSync('public/assets/css/broadcast.css','utf8'),js=fs.readFileSync('public/assets/js/broadcast-view.js','utf8'),styles=fs.readFileSync('public/assets/css/styles.css','utf8');
-test('shared programme preserves 16:9 and score strip has a bottom safe margin',()=>{
- assert.match(css,/width:min\(100vw,177\.777778vh\)/);
- assert.match(css,/height:min\(100vh,56\.25vw\)/);
- assert.match(css,/container-type:size/);
- assert.match(css,/left:0;\s*right:0;\s*width:100%;\s*bottom:2%;\s*height:10%/);
+test('shared programme fills the viewport and fits the score and compact cards above the bottom edge',()=>{
+ assert.match(css,/#broadcast-output\{position:fixed;inset:0;container-type:size/);
+ assert.match(css,/left:0;right:0;width:100%;bottom:2cqh;height:var\(--score-height\)/);
+ assert.match(css,/--score-height:min\(10cqh,5\.625cqw\)/);
+ assert.match(css,/iframe\.score-adjacent\{[^}]+bottom:calc\(var\(--card-bottom\)/);
 });
 test('reference canvas discards empty delivery slots',()=>assert.match(js,/s\.deliveries\.filter\(v=>String\(v\?\?''\)\.trim\(\)\)\.slice\(-8\)/));
 test('scoring dialogs have symmetric viewport safe margins',()=>assert.match(styles,/#live-match-dialog\{position:fixed;inset:0;margin:auto;max-height:calc\(100dvh - 32px\)/));
@@ -118,7 +116,23 @@ test('CPL renders pending outside hidden scoreboard and switches directly to dec
 }
 {
 const s=fs.readFileSync('public/assets/js/tournament-scoring.js','utf8'),b=fs.readFileSync('public/assets/js/broadcast-view.js','utf8');
-test('committed delivery retains speed even with AUTO off or a manual graphic active',()=>{for(const automatic of [true,false]){const check={checked:true};const ctx=vm.createContext({ballSpeed:null,speedRange:[120,130],sampleSpeed:()=>125,speedShown:false,wagonEnabled:false,$:()=>check,automatic,graphic:'',customText:'',displayHidden:false,deliveryCards:()=>[],scoreboardInfoLabels:new Set()});vm.runInContext(s.slice(s.indexOf('function cueDelivery('),s.indexOf('function cueBowler(')),ctx);ctx.cueDelivery({},{});assert.equal(ctx.ballSpeed,125);assert.equal(check.checked,true);assert.equal(ctx.speedShown,true)}});
+test('Each delivery restarts the speed timer, including with AUTO off',()=>{
+ const pending=new Map();let next=0,published=0;
+ const control={checked:true},readout={dataset:{}};
+ const c=vm.createContext({ballSpeed:null,speedRange:[125,125],speedShown:false,ballSpeedTimer:0,wagonEnabled:false,
+  $:id=>id==='live-speed'?control:readout,automatic:false,graphic:'',customText:'',displayHidden:false,
+  setTimeout(fn,delay){assert.equal(delay,3000);pending.set(++next,fn);return next},
+  clearTimeout(id){pending.delete(id)},autoBroadcast(){published++}
+ });
+ vm.runInContext(s.slice(s.indexOf('const BALL_SPEED_DURATION='),s.indexOf('function fieldPoint(')),c);
+ vm.runInContext(s.slice(s.indexOf('function cueDelivery('),s.indexOf('function cueBowler(')),c);
+ c.cueDelivery({},{});assert.equal(c.ballSpeed,125);
+ c.cueDelivery({},{});assert.deepEqual([...pending.keys()],[2]);
+ pending.get(2)();assert.equal(c.ballSpeed,null);assert.equal(c.speedShown,false);assert.equal(published,1);
+ c.cueDelivery({},{});assert.equal(c.ballSpeed,125);
+ control.checked=false;c.hideDeliverySpeed();c.cueDelivery({},{});
+ assert.equal(c.ballSpeed,null);assert.equal(pending.size,0);
+});
 test('wagon photograph is behind trajectories, player position remains separate',()=>{const svgNode=(tag,a,t)=>({tag,a,t,children:[],append(...n){this.children.push(...n)},setAttribute(k,v){this.a[k]=v}});const ctx=vm.createContext({svgNode});vm.runInContext(b.slice(b.indexOf('function renderFieldGraphic('),b.indexOf('function renderWagon(')),ctx);const wagon=ctx.renderFieldGraphic({kind:'wagon-3d',shots:[{runs:4,angle:0}]});assert.equal(wagon.children[0].tag,'image');assert.equal(wagon.children[1].tag,'path');const field=ctx.renderFieldGraphic({kind:'field-position',positions:[]});assert.equal(field.children.filter(n=>n.tag==='circle').length,0)});
 }
 }
@@ -127,10 +141,30 @@ test('wagon photograph is behind trajectories, player position remains separate'
 {
 const s=fs.readFileSync('public/assets/js/tournament-scoring.js','utf8');
 const b=fs.readFileSync('public/assets/js/broadcast-view.js','utf8');
-const ctx=vm.createContext({});vm.runInContext(s.slice(s.indexOf('const speedRanges='),s.indexOf('function showWagonTemporarily(')),ctx);
+const ctx=vm.createContext({});vm.runInContext(s.slice(s.indexOf('const speedRanges='),s.indexOf('function fieldShots(')),ctx);
 test('six ranges include both endpoints; each delivery can get a different estimate',()=>{for(let n=80;n<140;n+=10){assert.equal(ctx.sampleSpeed([n,n+10],()=>0),n);assert.equal(ctx.sampleSpeed([n,n+10],()=>.9999),n+10)}assert.notEqual(ctx.sampleSpeed([90,100],()=>.1),ctx.sampleSpeed([90,100],()=>.8));});
 test('field point accepts arbitrary coordinates inside boundary and rejects outside',()=>{assert.equal(ctx.fieldPoint(.9,.9),null);assert.deepEqual(JSON.parse(JSON.stringify(ctx.fieldPoint(-.4444,.3))),{x:-.444,y:.3});});
-test('temporary wagon lasts six seconds after current queue, checkbox stays armed',()=>{let delay,callback,pushed=0;const c=vm.createContext({graphicTimer:0,graphic:'',graphicToken:0,wagonEnabled:true,airEvents:{start:1000,cards:[{}]},Date:{now:()=>3000},clearTimeout(){},setTimeout(fn,ms){callback=fn;delay=ms;return 1},paintGraphicButtons(){},pushGraphic(){pushed++}});vm.runInContext(s.slice(s.indexOf('function showWagonTemporarily('),s.indexOf('function fieldShots(')),c);c.showWagonTemporarily();assert.equal(c.graphic,'WAGON');assert.equal(delay,10000);callback();assert.equal(c.graphic,'');assert.equal(c.wagonEnabled,true);assert.equal(pushed,1)});
+test('manual Wagon stays visible until toggled off, even during automatic delivery events',()=>{
+ let timers=0;
+ const c=vm.createContext({
+  graphicTimer:0,graphic:'',graphicToken:0,wagonEnabled:true,airEvents:null,customText:'',
+  textScroll:false,displayHidden:false,weatherRefresh:0,eventGraphics:new Set(),
+  clearInterval(){},clearTimeout(){},setTimeout(){timers++;return 1;},
+  paintGraphicButtons(){},pushGraphic(){}
+ });
+ const start=s.indexOf('function selectGraphic(');
+ vm.runInContext(s.slice(start,s.indexOf('for(const b of document.querySelectorAll',start)),c);
+ c.selectGraphic('WAGON');
+ assert.equal(c.graphic,'WAGON');
+ assert.equal(timers,0);
+ const card={kind:'wagon-3d',title:'WAGON'};
+ const events={start:1000,cards:[{title:'FOUR ANIMATION'}]};
+ const current=vm.runInNewContext(b.slice(b.indexOf('function currentCard('),b.indexOf('let themeTwoPhase='))+';currentCard',{Date:{now:()=>2000}});
+ assert.equal(current({card,events}),card);
+ c.selectGraphic('WAGON');
+ assert.equal(c.graphic,'');
+ assert.equal(c.wagonEnabled,true);
+});
 test('boundary selector has two actions only and saves continuous angle, positions have no player dropdown',()=>{const part=s.slice(s.indexOf('function openFieldGraphic('),s.indexOf('function selectGraphic('));assert.match(part,/angle:Math.atan2\(point.x,-point.y\)/);assert.match(part,/positions.length<11/);assert.doesNotMatch(part,/el\('select'|CLEAR MARKS/);assert.match(part,/actions.append\(btn\('CANCEL'/);});
 test('wagon is a full-screen replacement and small field remains separate',()=>{assert.match(b,/c\?\.kind==='wagon-3d'\|\|c\?\.title==='PENDING'/);assert.match(b,/fill:'#dc2028'/);assert.match(b,/Number.isFinite\(s.angle\)/)});
 }
@@ -139,8 +173,9 @@ test('wagon is a full-screen replacement and small field remains separate',()=>{
 {
 const broadcast=readFileSync(new URL('../public/assets/js/broadcast-view.js',import.meta.url),'utf8');
 const theme=readFileSync(new URL('../public/assets/js/theme2.js',import.meta.url),'utf8');
-test('speed replaces bowling figures in all three scoreboards, not a floating box',()=>{
- assert.doesNotMatch(broadcast + readFileSync(new URL('../public/overlay.html',import.meta.url),'utf8'), /broadcast-speed/);
+test('speed replaces bowling figures in all three scoreboards and has a chip during boundary or wicket animation',()=>{
+ assert.match(readFileSync(new URL('../public/overlay.html',import.meta.url),'utf8'), /id="delivery-speed" hidden/);
+ assert.match(broadcast,/\['four','six','wicket'\]\.includes\(event\)/);
  assert.match(broadcast,/if\(!s\.ballSpeed&&\(side\|\|s\.chase\)\)/);
  assert.match(broadcast,/s\.ballSpeed\?s\.ballSpeed\+' KM\/H SIM':s\['live-bowlstat'\]/);
  assert.match(broadcast,/if\(s\.ballSpeed\)txt\(s\.ballSpeed\+' KM\/H SIM'[^;]+;else\{txt\(fig/);

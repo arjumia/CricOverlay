@@ -1,5 +1,7 @@
-# Wagon stadium image update
+# Wagon stadium graphic
 
-The on-air WAGON graphic now uses the original supplied 1672 × 941 JPEG (`public/assets/images/wagon-stadium.jpg`) in the existing full-frame 16:9 canvas. The image is not cropped; the original OFF SIDE / LEG SIDE labels are retained. The existing blue four and yellow curved six lines are retained, with trajectory coordinates calibrated to the photographed pitch centre and approximate elliptical boundary. The existing boundary picker, scoring, player-position graphic, other cards and scoreboard layouts remain unchanged.
+Tick the Wagon checkbox to enable the Wagon button. Click Wagon to show the stadium graphic with the recorded shots for the current innings. Wagon stays on air while selected. Click Wagon again to close the graphic, or untick the checkbox to disable the button and close the graphic.
 
-Verification: Node syntax check and 139 automated tests passed (including updated image and trajectory checks). Browser navigation was blocked by the test environment; live Netlify and mobile broadcasting apps have not been tested.
+While the checkbox is ticked, scoring a boundary opens the direction picker. Tap the shot direction to preview it, then click Save to record it. Use the Wagon button when you want the saved shots to appear on air. Cancel closes the picker without recording a direction.
+
+The stadium photograph retains its proportions. Fours use a blue ground line and sixes use a curved yellow line.

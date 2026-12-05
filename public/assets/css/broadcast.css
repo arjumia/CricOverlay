@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,sans-serif}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#graphic{--red:#c80012;--purple:#512bc1;position:absolute;bottom:14%;left:50%;transform:translateX(-50%);width:min(62cqw,1200px);max-height:80cqh;overflow:hidden;color:white;background:linear-gradient(115deg,#b8000e,#321976 56%,#5e37db);border:1px solid #fff;border-radius:.65cqw;box-shadow:0 .5cqw 1.4cqw #0005;font-size:clamp(9px,1.3cqw,26px);font-weight:600}
+#graphic{--red:#c80012;--purple:#512bc1;position:absolute;bottom:var(--card-bottom);left:50%;transform:translateX(-50%);width:min(62cqw,1200px);max-height:80cqh;overflow:hidden;color:white;background:linear-gradient(115deg,#b8000e,#321976 56%,#5e37db);border:1px solid #fff;border-radius:.65cqw;box-shadow:0 .5cqw 1.4cqw #0005;font-size:clamp(9px,1.3cqw,26px);font-weight:600}
 #graphic.enter{animation:card-in .36s cubic-bezier(.2,.8,.2,1) both}
 #graphic h2{margin:0;padding:.52em 1em;text-align:center;background:#fff;color:#4824ad;font-size:1.18em;letter-spacing:.06em;border-bottom:.2em solid #e02b31}
 #graphic .line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:1em;padding:.36em .9em;border-bottom:1px solid #ffffff30;overflow-wrap:anywhere}
@@ -22,7 +22,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .squad-team ol{margin:0;padding-left:2em;display:grid;gap:.18em;font-size:.83em}
 .squad-team li{padding:.15em .2em;overflow-wrap:anywhere}
 .squad-team li:nth-child(odd){background:#ffffff10}
-#graphic.event{width:min(44cqw,850px);bottom:calc(100cqw * 80 / 1671 + 4cqh);text-align:center;border:2px solid white}
+#graphic.event{width:min(44cqw,850px);bottom:var(--card-bottom);text-align:center;border:2px solid white}
 #graphic.event.enter{animation:event-in .45s cubic-bezier(.18,.85,.25,1.2) both}
 .event .event-value{font-size:4.1em;line-height:1;padding:.2em .3em .05em;letter-spacing:-.04em;text-shadow:0 .05em .1em #0005}
 .event .event-label{font-size:1.4em;letter-spacing:.14em;padding:.25em .4em .65em}
@@ -99,7 +99,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #broadcast-output #graphic .chart-body .chart-label{font-size:11px}
 #broadcast-output #graphic.wagon-3d{inset:0!important;transform:none!important;width:100%!important;height:100%!important;max-width:none;max-height:none;padding:0;background:#244c32;border:0;box-shadow:none;border-radius:0}
 #broadcast-output #graphic.wagon-3d svg{width:100%;height:100%;display:block}
-#broadcast-output #graphic.field-position{left:2.5%;bottom:14%;width:22%;aspect-ratio:1.35;transform:none;padding:0;overflow:visible;filter:drop-shadow(0 3px 4px #0007)}
+#broadcast-output #graphic.field-position{left:2.5%;bottom:var(--card-bottom);width:22%;aspect-ratio:1.35;transform:none;padding:0;overflow:visible;filter:drop-shadow(0 3px 4px #0007)}
 #broadcast-output #graphic.field-position svg{width:100%;height:100%;display:block}
 #broadcast-output #graphic.profile{background:#155B38;color:#fff;box-shadow:none;border-radius:0}
 #broadcast-output #graphic.profile h2{background:transparent;color:#fff;border-bottom:2px solid #FFBD78}
@@ -120,37 +120,50 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   to{opacity:1;transform:translate(-50%,-50%)}
 }
 
-/* Canonical 16:9 broadcast canvas and full-width scoreboard. */
-#broadcast-output{position:fixed;inset:0;margin:auto;width:min(100vw,177.777778vh);height:min(100vh,56.25vw);transform:none;container-type:size;overflow:hidden;pointer-events:none}
-#broadcast-output #frame{position:absolute;left:0;right:0;width:100%;bottom:2%;height:10%;aspect-ratio:auto;clip-path:none}
+/* Use the browser source viewport, with a shallow scoreboard on tall screens. */
+#broadcast-output{position:fixed;inset:0;container-type:size;overflow:hidden;pointer-events:none}
+#broadcast-output #frame{position:absolute;left:0;right:0;width:100%;bottom:2cqh;height:var(--score-height)}
+#broadcast-output{
+ --score-height:min(10cqh,5.625cqw);
+ --card-bottom:calc(var(--score-height) + 4cqh);
+}
 #broadcast-output #frame canvas{height:100%}
 #broadcast-output #theme-two-bar{height:100%;width:100%}
 #broadcast-output[data-theme=theme2] #theme-two-bar{display:block}
-#broadcast-output iframe{visibility:hidden}
+#broadcast-output iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:transparent;z-index:2;visibility:hidden}
+#broadcast-output #wicket-animation-frame{z-index:3}
+/* Keep bottom-aligned SVG cards near the score, including in portrait sources. */
+#broadcast-output iframe.score-adjacent{
+ top:auto;
+ height:min(100cqh,56.25cqw);
+ bottom:calc(var(--card-bottom) - min(14cqh,7.875cqw));
+}
 #broadcast-output iframe.graphic-active{visibility:visible}
 #graphic.replacement{bottom:0!important}
 #broadcast-output #graphic.points-table.enter{animation:utility-in .4s ease both}
-/* All horizontal stats cards: 560 x 140, centered, 2% above score. */
+/* Align the HTML compact cards with the left SVG cards and the score gap. */
 #broadcast-output #graphic:is(.leader,.weather-card){
- width:29.1666667%;height:12.962963%;max-width:none;max-height:none;
- left:50%;top:auto;bottom:14%;transform:translateX(-50%);padding:0;overflow:hidden;
- border:0.1041667cqw solid #FFBD78;background:#155B38;color:#fff;box-shadow:none;border-radius:0;font-size:1.25cqw;line-height:1.1;text-align:center;
+ width:min(27.083333cqw,48.148148cqh);height:min(15cqh,8.4375cqw);max-width:none;max-height:none;
+ left:calc((100cqw - min(100cqw,177.7778cqh))/2 + min(2.395833cqw,4.259259cqh));top:auto;bottom:var(--card-bottom);transform:none;padding:0;overflow:hidden;
+ border:1px solid #416851;background:#102C22;color:#edf7ef;box-shadow:0 .3em .7em #0005;border-radius:.35em;font-size:min(1.25cqw,2.222222cqh);line-height:1.1;text-align:left;
 }
 #broadcast-output #graphic:is(.leader,.weather-card).enter{animation:mini-enter .36s ease both}
-@keyframes mini-enter{from{opacity:0;transform:translate(-50%,-1.5cqh)}to{opacity:1;transform:translate(-50%,0)}}
-#broadcast-output #graphic:is(.leader,.weather-card) h2{height:25%;display:flex;align-items:center;justify-content:center;padding:0 .4em;margin:0;font-size:.96em;line-height:1;letter-spacing:0;background:transparent;color:#fff;border-bottom:0.078125cqw solid #FFBD78}
-#broadcast-output #graphic.leader h2{justify-content:flex-start;text-align:left;padding-left:1.145833cqw}
+@keyframes mini-enter{from{opacity:0;transform:translateX(-1.2cqw)}to{opacity:1;transform:none}}
+#broadcast-output #graphic:is(.leader,.weather-card) h2{height:25%;display:flex;align-items:center;justify-content:flex-start;padding:0 min(1.145833cqw,2.037037cqh);margin:0;font-size:.96em;line-height:1;letter-spacing:0;background:#163F2F;color:#8EE2AC;border-bottom:1px solid #315641}
+#broadcast-output #graphic.leader h2{justify-content:flex-start;text-align:left;padding-left:min(1.145833cqw,2.037037cqh)}
 #broadcast-output #graphic.leader .leader-body{height:75%;display:flex;flex-direction:column;min-height:0}
-#broadcast-output #graphic.leader .leader-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:center;flex:1;min-height:0;padding:.08em .5em .08em 1.145833cqw;gap:.35em;text-align:left}
+#broadcast-output #graphic.leader .leader-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:center;flex:1;min-height:0;padding:.08em .5em .08em min(1.145833cqw,2.037037cqh);gap:.35em;text-align:left}
 #broadcast-output #graphic.leader :is(.leader-name,.leader-value){font-size:1em;line-height:1.05;white-space:nowrap;overflow:hidden}
 #broadcast-output #graphic.leader :is(.leader-team,.leader-sub){font-size:.72em;line-height:1.05;margin-top:.1em;white-space:nowrap;overflow:hidden;color:#fff}
 #broadcast-output #graphic.leader .leader-identity,#broadcast-output #graphic.leader .leader-score{min-width:0}
 #broadcast-output #graphic.leader .leader-score{text-align:right}
 #broadcast-output #graphic.leader .leader-stats{display:grid;grid-template-columns:1fr 1fr 1.55fr;flex:none;font-size:.71em;line-height:1.1;color:#fff;background:transparent;border-top:1px solid #FFBD78;text-align:center}
 #broadcast-output #graphic.leader .leader-stat{padding:.24em .1em;white-space:nowrap;overflow:hidden}
-#broadcast-output #graphic.leader .leader-stat:first-child{text-align:left;padding-left:1.145833cqw}
+#broadcast-output #graphic.leader .leader-stat:first-child{text-align:left;padding-left:min(1.145833cqw,2.037037cqh)}
 #broadcast-output #graphic.leader .leader-stat:not(:last-child){border-right:1px solid #FFBD78}
 #broadcast-output #graphic.leader .leader-empty{text-align:center;padding:.5em}
-#broadcast-output #graphic.weather-card .utility-subtitle{height:17%;font-size:.77em;line-height:1.1;padding:.08em .4em;white-space:nowrap;overflow:hidden;color:#fff;background:transparent}
-#broadcast-output #graphic.weather-card .weather-temp{height:23%;font-size:1.28em;line-height:1;padding:0;color:#fff}
+#broadcast-output #graphic.weather-card .utility-subtitle{height:17%;font-size:.77em;line-height:1.1;padding:.08em min(1.145833cqw,2.037037cqh);white-space:nowrap;overflow:hidden;color:#fff;background:transparent}
+#broadcast-output #graphic.weather-card .weather-temp{height:23%;font-size:1.28em;line-height:1;padding:0 min(1.145833cqw,2.037037cqh);color:#fff}
 #broadcast-output #graphic.weather-card .weather-details{height:18%;font-size:.7em;padding:.14em .2em;line-height:1;white-space:nowrap;overflow:hidden;border-top:1px solid #FFBD78}
+
+#delivery-speed{position:absolute;right:2.5cqw;bottom:var(--card-bottom);z-index:4;background:#102C22;color:#edf7ef;padding:.45em .75em;border:1px solid #8EE2AC;border-radius:.4em;font:700 clamp(11px,1.45cqw,25px) Arial,sans-serif}

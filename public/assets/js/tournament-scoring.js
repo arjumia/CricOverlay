@@ -176,7 +176,7 @@ function liveDraw(){
  for(const button of $('live-runs').children)button.disabled=button.textContent==='EDIT'?!sc.started:locked;for(const input of $('live-extras').querySelectorAll('input,select'))input.disabled=locked;refreshGraphicAvailability();
  swapLive.disabled=locked;const controls=$('live-secondary-actions').children;controls[0].disabled=locked;controls[1].disabled=!sc.started||!!sc.ended||!!sc.needsBatter;controls[2].disabled=false;controls[3].disabled=false;
 }
-function openLive(t,st,m){pendingWagonIndex=null;previewTickerIndex=0;clearInterval(weatherRefresh);weatherData=null;weatherRequest++;stopReplay();airEvents=null;clearTimeout(graphicTimer);graphic='';graphicToken++;customText='';textScroll=false;ballSpeed=null;speedRange=null;speedShown=false;wagonEnabled=false;logoKey='';uploadedLogoKey='';paintLogoButton();adKey='';mediaPlay=null;$('live-speed').checked=false;$('live-wagon').checked=false;displayHidden=false;paintGraphicButtons();liveInitialSelections=null;liveRef={t:t.id,s:allStages(t).indexOf(st),m:m.id};liveTournament=t;liveData=m;automatic=true;try{automatic=sessionStorage.getItem('cricoverlay.auto.'+overlayKey())!=='false'}catch{}secondary[3].setAttribute('aria-pressed',String(automatic));m.scoring??={started:false,runs:0,wickets:0,balls:0,fours:0,sixes:0,batStats:{},history:[]};m.scoring.runs??=0;m.scoring.wickets??=0;m.scoring.balls??=0;m.scoring.inningsNumber??=1;m.innings??=[];m.scoring.fours??=0;m.scoring.sixes=recoverLegacySixes(m.scoring);m.scoring.batStats??={};m.scoring.bowlStats??={};m.scoring.history??=[];m.scoring.deliveryHistory??=[...(Array.isArray(m.scoring.currentOverDeliveries)?m.scoring.currentOverDeliveries:[])];compactHistory(m.scoring);for(const inn of m.innings)compactHistory(inn);if(m.scoring.freeHit==null){let pending=false;for(const d of m.scoring.deliveryHistory){if(d.noBall||/^Nb/.test(d.label))pending=true;else if(d.legal)pending=false}m.scoring.freeHit=pending}try{sessionStorage.setItem('cricoverlay.live.'+user.id,JSON.stringify(liveRef))}catch{}$('live-winner').replaceChildren(new Option(m.team1,m.team1),new Option(m.team2,m.team2));$('live-winner').value=m.scoring.winner||m.team1;$('live-decision').value=m.scoring.decision||'Bat';$('live-setup').hidden=true;liveSetup();clearBall();liveMsg('');$('live-storage').textContent='Storage: '+(new Blob([JSON.stringify(read())]).size/1024).toFixed(1)+' KB (local) ⓘ';liveDraw();location.hash='live-match';if(window.CricBroadcast.active())autoBroadcast();else refreshBroadcast();queueMicrotask(openPendingPlayer);}
+function openLive(t,st,m){pendingWagonIndex=null;previewTickerIndex=0;clearInterval(weatherRefresh);weatherData=null;weatherRequest++;stopReplay();airEvents=null;clearTimeout(graphicTimer);graphic='';graphicToken++;customText='';textScroll=false;hideDeliverySpeed();speedRange=null;wagonEnabled=false;logoKey='';uploadedLogoKey='';paintLogoButton();adKey='';mediaPlay=null;$('live-speed').checked=false;$('live-wagon').checked=false;displayHidden=false;paintGraphicButtons();liveInitialSelections=null;liveRef={t:t.id,s:allStages(t).indexOf(st),m:m.id};liveTournament=t;liveData=m;automatic=true;try{automatic=sessionStorage.getItem('cricoverlay.auto.'+overlayKey())!=='false'}catch{}secondary[3].setAttribute('aria-pressed',String(automatic));m.scoring??={started:false,runs:0,wickets:0,balls:0,fours:0,sixes:0,batStats:{},history:[]};m.scoring.runs??=0;m.scoring.wickets??=0;m.scoring.balls??=0;m.scoring.inningsNumber??=1;m.innings??=[];m.scoring.fours??=0;m.scoring.sixes=recoverLegacySixes(m.scoring);m.scoring.batStats??={};m.scoring.bowlStats??={};m.scoring.history??=[];m.scoring.deliveryHistory??=[...(Array.isArray(m.scoring.currentOverDeliveries)?m.scoring.currentOverDeliveries:[])];compactHistory(m.scoring);for(const inn of m.innings)compactHistory(inn);if(m.scoring.freeHit==null){let pending=false;for(const d of m.scoring.deliveryHistory){if(d.noBall||/^Nb/.test(d.label))pending=true;else if(d.legal)pending=false}m.scoring.freeHit=pending}try{sessionStorage.setItem('cricoverlay.live.'+user.id,JSON.stringify(liveRef))}catch{}$('live-winner').replaceChildren(new Option(m.team1,m.team1),new Option(m.team2,m.team2));$('live-winner').value=m.scoring.winner||m.team1;$('live-decision').value=m.scoring.decision||'Bat';$('live-setup').hidden=true;liveSetup();clearBall();liveMsg('');$('live-storage').textContent='Storage: '+(new Blob([JSON.stringify(read())]).size/1024).toFixed(1)+' KB (local) ⓘ';liveDraw();location.hash='live-match';if(window.CricBroadcast.active())autoBroadcast();else refreshBroadcast();queueMicrotask(openPendingPlayer);}
 const liveDialog=document.createElement('dialog');liveDialog.id='live-match-dialog';document.body.append(liveDialog);
 function liveModal(mode){
  const m=liveData,sc=m.scoring;
@@ -250,7 +250,7 @@ function liveModal(mode){
    Object.assign(sc,{started:true,wicketLimit:Math.min(10,Math.max(1,livePlayers(bat).length-1)),striker:a.value,nonStriker:b.value,bowler:c.value,batting:bat,bowling:bowl,needsBatter:null,needsBowler:false,overComplete:false});
    if(!second){sc.winner=$('live-winner').value;sc.decision=$('live-decision').value;sc.inningsNumber=1;}
    if(!liveSave()){for(const k of Object.keys(sc))delete sc[k];Object.assign(sc,beforeStart);q('.lm-error').textContent='Could not save innings. Please try again.';return;}
-   if(second){ballSpeed=null;speedShown=false;pendingWagonIndex=null;}
+   if(second){hideDeliverySpeed();pendingWagonIndex=null;}
    liveInitialSelections=null;liveDraw();liveDialog.close();liveMsg(second?'Second innings started. Target: '+sc.target:'First innings started.');
   };
  }
@@ -264,13 +264,13 @@ $('live-start').onclick=()=>{
   const previousInnings=liveData.innings;liveData.innings=[first];
   liveData.scoring={started:false,runs:0,wickets:0,balls:0,fours:0,sixes:0,batStats:{},bowlStats:{},history:[],deliveryHistory:[],currentOverDeliveries:[],inningsNumber:2,batting:first.bowling,bowling:first.batting,target:first.runs+1,winner:first.winner,decision:first.decision};
   if(!liveSave()){liveData.scoring=sc;liveData.innings=previousInnings;liveDraw();return;}
-  airEvents=null;liveInitialSelections=null;ballSpeed=null;speedShown=false;pendingWagonIndex=null;clearBall();liveDraw();liveModal('second-innings');return;
+  airEvents=null;liveInitialSelections=null;hideDeliverySpeed();pendingWagonIndex=null;clearBall();liveDraw();liveModal('second-innings');return;
  }
  if(sc?.inningsNumber===2&&!sc.started){liveModal('second-innings');return}
  liveModal('innings');
 };
 function liveButtons(id,labels){for(const label of labels){const b=btn(label,'',()=>{});b.disabled=true;$(id).append(b)}}
-liveButtons('live-main-actions',['TOSS WINNER','SWAP BATTER','TEAM VS TEAM','PHO-TEAM 1','PHO-TEAM 2','2 TEAM XI','MATCH SUMMARY','BATT SUMMARY 1','BOWL SUMMARY 1','BATT SUMMARY 2','BOWL SUMMARY 2']);const swapLive=$('live-main-actions').children[1];swapLive.disabled=false;swapLive.onclick=()=>{if(!liveData)return;const sc=liveData.scoring;if(!sc.started||sc.ended||sc.needsBatter||sc.needsBowler||!sc.striker||!sc.nonStriker){liveMsg('Select two batters first.');return}snapshot(sc);[sc.striker,sc.nonStriker]=[sc.nonStriker,sc.striker];$('live-striker').value=sc.striker;$('live-nonstriker').value=sc.nonStriker;liveSave();liveDraw();liveMsg('Batters swapped.');};liveButtons('live-secondary-actions',['RETIRE BATTER','CHANGE BOWLER','UNDO','AUTO']);liveButtons('live-profiles',['STRIKE BATTER','NON STRIKE BATTER']);liveButtons('live-leaders',['TOP RUN SCORER','TOP WICKET TAKER']);$('live-leaders').children[0].classList.add('live-cyan');$('live-leaders').children[1].classList.add('live-green');for(const line of ['LAST WICKET|BOWLER STATS|TARGET|NEED RUN|PARTNERSHIP|PLAYER POSITION|FOW|WORM CHART|MANHATTAN CHART|WAGON','D-PENDING|OUT|NOT OUT|FREE HIT BALL|HAT-TRICK BALL|P1|P2|P3','TOUR BOUNDARIES|CRR|RR|EXTRAS|TOSS|TOUR NAME|WINFIRE']){const r=el('div','live-row');for(const label of line.split('|'))r.append(btn(label,'',()=>{}));$('live-graphics').append(r)}const final=$('live-final-actions');for(const label of ['POINTS TABLE','REPLAY','WEATHER'])final.append(btn(label,'',()=>{}));
+liveButtons('live-main-actions',['TOSS WINNER','SWAP BATTER','TEAM VS TEAM','PHO-TEAM 1','PHO-TEAM 2','2 TEAM XI','MATCH SUMMARY','BATT SUMMARY 1','BOWL SUMMARY 1','BATT SUMMARY 2','BOWL SUMMARY 2']);const swapLive=$('live-main-actions').children[1];swapLive.disabled=false;swapLive.onclick=()=>{if(!liveData)return;const sc=liveData.scoring;if(!sc.started||sc.ended||sc.needsBatter||sc.needsBowler||!sc.striker||!sc.nonStriker){liveMsg('Select two batters first.');return}snapshot(sc);[sc.striker,sc.nonStriker]=[sc.nonStriker,sc.striker];$('live-striker').value=sc.striker;$('live-nonstriker').value=sc.nonStriker;liveSave();liveDraw();liveMsg('Batters swapped.');};liveButtons('live-secondary-actions',['RETIRE BATTER','CHANGE BOWLER','UNDO','AUTO']);liveButtons('live-profiles',['STRIKE BATTER','NON STRIKE BATTER']);liveButtons('live-leaders',['TOP RUN SCORER','TOP WICKET TAKER']);$('live-leaders').children[0].classList.add('live-cyan');$('live-leaders').children[1].classList.add('live-green');for(const line of ['LAST WICKET|BOWLER STATS|TARGET|NEED RUN|PARTNERSHIP|PLAYER POSITION|FOW|WORM CHART|MANHATTAN CHART|WAGON','D-PENDING|OUT|NOT OUT|FREE HIT BALL|HAT-TRICK BALL|P1|P2|P3','TOUR BOUNDARIES|CRR|RR|EXTRAS|TOUR NAME|WINFIRE']){const r=el('div','live-row');for(const label of line.split('|'))r.append(btn(label,'',()=>{}));$('live-graphics').append(r)}const final=$('live-final-actions');for(const label of ['POINTS TABLE','REPLAY','WEATHER'])final.append(btn(label,'',()=>{}));
 function clearBall(){liveRun=null;const end=$('live-runout-end');if(end){end.hidden=true;end.value='striker';}for(const b of $('live-runs').children)b.classList.remove('run-selected');for(const c of $('live-extras').querySelectorAll('input'))c.checked=false;}
 $('live-extras').addEventListener('change',()=>{$('live-runout-end').hidden=!$('live-extras').querySelector('input[value="Wicket"]').checked||$('live-extras').querySelector('select').value!=='Run Out'});
 function chooseRun(n,b){const sc=liveData?.scoring;if(!sc?.started||sc.ended||sc.needsBatter||sc.needsBowler)return;liveRun=n;for(const x of $('live-runs').children)x.classList.toggle('run-selected',x===b);recordLiveBall();}
@@ -452,7 +452,7 @@ function recordLiveBall(){
  }
  snapshot(sc);applyLiveDelivery(sc,{n,legal,extra,wide,nb,bye,lb,w:false});clearBall();const {deliveryCount,...previous}=sc.history.at(-1);const before={...previous,deliveryHistory:(sc.deliveryHistory||[]).slice(0,deliveryCount)};if(!liveSave()){liveData.scoring={...before,history:sc.history.slice(0,-1)};liveDraw();return}cueDelivery(before,sc);liveDraw();liveMsg(sc.ended?'Innings complete.':sc.needsBowler?'Over complete. Select next bowler.':'Delivery recorded.');openPendingPlayer();
 }
-const secondary=$('live-secondary-actions').children;let automatic=true,customText='',textScroll=false,ballSpeed=null,speedRange=null,speedShown=false,wagonEnabled=false,logoKey='',uploadedLogoKey='',adKey='',mediaPlay=null;
+const secondary=$('live-secondary-actions').children;let automatic=true,customText='',textScroll=false,ballSpeed=null,speedRange=null,speedShown=false,ballSpeedTimer=0,wagonEnabled=false,logoKey='',uploadedLogoKey='',adKey='',mediaPlay=null;
 secondary[0].onclick=()=>pickLivePlayer('batter',true);secondary[1].onclick=()=>{if(!liveData?.scoring)return;pickLivePlayer('bowler',!liveData.scoring.needsBowler)};secondary[2].disabled=false;secondary[2].onclick=undoLiveAction;secondary[3].disabled=false;secondary[3].setAttribute('aria-pressed',String(automatic));secondary[3].onclick=()=>{automatic=!automatic;try{if(liveRef)sessionStorage.setItem('cricoverlay.auto.'+overlayKey(),String(automatic))}catch{}secondary[3].setAttribute('aria-pressed',String(automatic));if(!automatic)airEvents=null;paintGraphicButtons();liveMsg(automatic?'Automatic graphics ON.':'Automatic graphics OFF.');pushGraphic()};
 function undoLiveAction(){
  const sc=liveData?.scoring;if(!sc)return;
@@ -463,7 +463,7 @@ function undoLiveAction(){
    const previousInnings=liveData.innings,previousEvents=airEvents;
    liveData.scoring=JSON.parse(JSON.stringify(first));liveData.innings=[];airEvents=null;
    if(!liveSave()){liveData.scoring=sc;liveData.innings=previousInnings;airEvents=previousEvents;return;}
-   pendingWagonIndex=null;ballSpeed=null;speedShown=false;liveInitialSelections=null;
+   pendingWagonIndex=null;hideDeliverySpeed();liveInitialSelections=null;
    clearBall();liveSetup();liveDraw();liveMsg('Returned to the completed first innings.');return;
   }
   liveMsg('No action to undo in this innings.');return;
@@ -471,14 +471,16 @@ function undoLiveAction(){
  const previousEvents=airEvents;airEvents=null;
  const {deliveryCount,...previous}=h.at(-1);liveData.scoring={...previous,history:h.slice(0,-1)};if(Number.isInteger(deliveryCount))liveData.scoring.deliveryHistory=(sc.deliveryHistory||[]).slice(0,deliveryCount);
  if(!liveSave()){liveData.scoring=sc;airEvents=previousEvents;return;}
- pendingWagonIndex=null;ballSpeed=null;speedShown=false;clearBall();liveSetup();liveDraw();liveMsg('Last action undone.');queueMicrotask(openPendingPlayer);
+ pendingWagonIndex=null;hideDeliverySpeed();clearBall();liveSetup();liveDraw();liveMsg('Last action undone.');queueMicrotask(openPendingPlayer);
 }
 let airEvents=null,pendingWagonIndex=null;
 function cueDelivery(before,after){
  // A selected range simulates a speed per committed delivery; never a sensor reading.
- if(speedRange){ballSpeed=sampleSpeed(speedRange);speedShown=true;}
+ showDeliverySpeed();
  if(wagonEnabled&&[4,6].includes(after.deliveryHistory?.at(-1)?.boundary)){pendingWagonIndex=after.deliveryHistory.length-1;if(!liveDialog.open)openPendingWagon();}
- if(!automatic||(graphic&&graphic!=='WAGON'&&graphic!=='PLAYER POSITION'&&!scoreboardInfoLabels.has(graphic))||customText||displayHidden)return;const cards=deliveryCards(before,after).filter(c=>graphic!=='WAGON'||c.title!=='DELIVERY');
+ const compact=['LAST WICKET','BOWLER STATS','STRIKE BATTER','NON STRIKE BATTER','TOP RUN SCORER','TOP WICKET TAKER','PARTNERSHIP','TOUR BOUNDARIES','WEATHER','PLAYER POSITION'];
+ if(!automatic||(graphic&&graphic!=='WAGON'&&!compact.includes(graphic)&&!scoreboardInfoLabels.has(graphic))||customText||displayHidden)return;
+ const cards=deliveryCards(before,after);
  if(cards.length)airEvents=queueDeliveryCards(airEvents,cards,Date.now());
 }
 function cueBowler(sc){if(!automatic||(graphic&&graphic!=='WAGON'&&!scoreboardInfoLabels.has(graphic))||customText||displayHidden)return;const card=bowlerStatsCard(sc);if(card)airEvents=queueDeliveryCards(airEvents,[card],Date.now());}
@@ -486,7 +488,7 @@ function overlayKey(){return 'cricoverlay.overlay.v1.'+liveRef.t+'.'+liveRef.s+'
 let graphic='',graphicToken=0,graphicTimer=0,displayHidden=false;const eventGraphics=new Set(['FREE HIT','PENDING','OUT','NOT OUT','HAT-TRICK BALL']);
 const replacementGraphics=new Set(['BATT SUMMARY','BATT SUMMARY 2','BOWL SUMMARY','BOWL SUMMARY 2','MATCH SUMMARY','TEAM VS TEAM','PHO-TEAM 1','PHO-TEAM 2','2 TEAM XI','TARGET','NEED RUN','POINT TABLE','BAR','LINE']);
 const preInningsGraphics=new Set(['MATCH SUMMARY','TEAM VS TEAM','TOUR NAME','TOSS','WEATHER','POINT TABLE','PLAYER POSITION','PHO-TEAM 1','PHO-TEAM 2','2 TEAM XI','TOUR BOUNDARIES','TOP RUN SCORER','TOP WICKET TAKER']);
-function graphicAllowed(label){if(['P1','P2','P3'].includes(label))return false;const sc=liveData?.scoring;if(label==='STRIKE BATTER'||label==='NON STRIKE BATTER')return !!sc?.started&&!!sc[label==='STRIKE BATTER'?'striker':'nonStriker'];if(label==='RR')return !!sc?.started&&Number(sc.inningsNumber)===2&&!!sc.target;if(label==='BOWLER STATS')return !!sc?.started&&!!sc.bowler;if(label==='PARTNERSHIP')return !!sc?.started&&!!sc.striker&&!!sc.nonStriker&&!sc.needsBatter&&![...(sc.dismissed||[]),...(sc.retired||[])].some(name=>name===sc.striker||name===sc.nonStriker);if(label==='NEED RUN')return !!sc&&Number(sc.inningsNumber)===2&&!!(sc.started||sc.ended);if(label==='TARGET')return !!sc&&(Number(sc.inningsNumber)===2||!!sc.ended);if(label==='LAST WICKET')return !!sc?.started&&!!sc.dismissed?.length;if(['BATT SUMMARY 2','BOWL SUMMARY 2'].includes(label))return !!sc&&Number(sc.inningsNumber)===2&&!!(sc.started||sc.ended);if(['BATT SUMMARY','BOWL SUMMARY'].includes(label))return !!sc&&(Number(sc.inningsNumber)===2?!!liveData.innings?.[0]:!!(sc.started||sc.ended));return !!sc&&(label!=='TOSS'||!!(sc.winner&&sc.decision))&&(sc.started===true||preInningsGraphics.has(label))}
+function graphicAllowed(label){if(['P1','P2','P3'].includes(label))return false;const sc=liveData?.scoring;if(label==='WAGON')return !!sc&&wagonEnabled;if(label==='STRIKE BATTER'||label==='NON STRIKE BATTER')return !!sc?.started&&!!sc[label==='STRIKE BATTER'?'striker':'nonStriker'];if(label==='RR')return !!sc?.started&&Number(sc.inningsNumber)===2&&!!sc.target;if(label==='BOWLER STATS')return !!sc?.started&&!!sc.bowler;if(label==='PARTNERSHIP')return !!sc?.started&&!!sc.striker&&!!sc.nonStriker&&!sc.needsBatter&&![...(sc.dismissed||[]),...(sc.retired||[])].some(name=>name===sc.striker||name===sc.nonStriker);if(label==='NEED RUN')return !!sc&&Number(sc.inningsNumber)===2&&!!(sc.started||sc.ended);if(label==='TARGET')return !!sc&&(Number(sc.inningsNumber)===2||!!sc.ended);if(label==='LAST WICKET')return !!sc?.started&&!!sc.dismissed?.length;if(['BATT SUMMARY 2','BOWL SUMMARY 2'].includes(label))return !!sc&&Number(sc.inningsNumber)===2&&!!(sc.started||sc.ended);if(['BATT SUMMARY','BOWL SUMMARY'].includes(label))return !!sc&&(Number(sc.inningsNumber)===2?!!liveData.innings?.[0]:!!(sc.started||sc.ended));return !!sc&&(label!=='TOSS'||!!(sc.winner&&sc.decision))&&(sc.started===true||preInningsGraphics.has(label))}
 function refreshGraphicAvailability(){for(const b of document.querySelectorAll('#live-match-page button[data-graphic]'))b.disabled=!graphicAllowed(b.dataset.graphic);if(graphic&&!graphicAllowed(graphic))graphic='';paintGraphicButtons()}
 const supportedGraphics=new Set(['MATCH SUMMARY','BATT SUMMARY','BOWL SUMMARY','BATT SUMMARY 2','BOWL SUMMARY 2','TEAM VS TEAM','NON STRIKE BATTER','STRIKE BATTER','LAST WICKET','NEED RUN','PARTNERSHIP','CRR','RR','EXTRA','TARGET','TOSS','TOUR NAME','FREE HIT','PENDING','HAT-TRICK BALL','OUT','NOT OUT','LINE','BAR','PLAYER POSITION','WAGON','P1','P2','P3']);
 const aliases={'TOSS WINNER':'TOSS','BATT SUMMARY 1':'BATT SUMMARY','BOWL SUMMARY 1':'BOWL SUMMARY','D-PENDING':'PENDING','FREE HIT BALL':'FREE HIT','WORM CHART':'LINE','MANHATTAN CHART':'BAR','EXTRAS':'EXTRA','POINTS TABLE':'POINT TABLE'};for(const label of ['PHO-TEAM 1','PHO-TEAM 2','2 TEAM XI','FOW','TOUR BOUNDARIES','TOP RUN SCORER','TOP WICKET TAKER','WINFIRE','BOWLER STATS','WEATHER','POINT TABLE'])supportedGraphics.add(label);
@@ -665,41 +667,113 @@ async function pushGraphic(){if(!liveData)return;const c=window.CricBroadcast.ac
 const hideButton=$('live-hide');hideButton.disabled=false;hideButton.onclick=()=>{displayHidden=!displayHidden;paintGraphicButtons();pushGraphic()};
 
 const speedRanges=[[80,90],[90,100],[100,110],[110,120],[120,130],[130,140]];
+const BALL_SPEED_DURATION=3000;
+function hideDeliverySpeed(){
+ clearTimeout(ballSpeedTimer);
+ ballSpeedTimer=0;ballSpeed=null;speedShown=false;
+ $('live-bowlstat').dataset.speed='';
+}
+function showDeliverySpeed(){
+ if(!speedRange||!$('live-speed').checked)return;
+ hideDeliverySpeed();
+ ballSpeed=sampleSpeed(speedRange);speedShown=true;
+ ballSpeedTimer=setTimeout(()=>{hideDeliverySpeed();autoBroadcast();},BALL_SPEED_DURATION);
+}
 function sampleSpeed(range,random=Math.random){return range[0]+Math.min(range[1]-range[0],Math.floor(random()*(range[1]-range[0]+1)));}
 function fieldPoint(x,y){const r=Math.hypot(x,y);return r>1?null:{x:Math.round(x*1000)/1000,y:Math.round(y*1000)/1000};}
-function showWagonTemporarily(){clearTimeout(graphicTimer);graphic='WAGON';graphicToken++;const token=graphicToken;const delay=Math.max(0,(airEvents?.start||0)+(airEvents?.cards?.length||0)*6000-Date.now())+6000;graphicTimer=setTimeout(()=>{if(graphicToken!==token)return;graphic='';graphicToken++;paintGraphicButtons();pushGraphic()},delay);}
 function fieldShots(sc){return (sc.wagonShots||[]).filter(x=>x.index<(sc.deliveryHistory||[]).length);}
 function boundaryOptions(sc){return (sc.deliveryHistory||[]).map((d,index)=>({index,runs:d.boundary??(/^[46]$/.test(d.label)?Number(d.label):0),batter:d.batter||''})).filter(d=>[4,6].includes(d.runs));}
 function openFieldGraphic(label,boundaryIndex=null){
  if(liveDialog.open||!liveData)return;const sc=liveData.scoring,wagon=label==='WAGON';
+ const d=wagon?boundaryOptions(sc).find(x=>x.index===boundaryIndex):null;
+ if(wagon&&!d)return;
  liveDialog.dataset.mode=wagon?'wagon-boundary':'field-graphic';liveDialog.replaceChildren();
  const head=el('div','lm-head'),body=el('div','lm-body'),actions=el('div','lm-actions'),error=el('p','lm-error');
  head.append(el('h2','',wagon?'SELECT BOUNDARY DIRECTION':'SELECT POSITION ON CRICKET FIELD'));
  const field=el('div','field-map-picker'),pitch=el('span','field-map-pitch');
  field.append(el('span','field-inner-ring'),pitch,el('span','field-side field-off','OFF SIDE'),el('span','field-side field-leg','LEG SIDE'),el('span','field-arrow','↑'));
- const shots=fieldShots(sc),d=boundaryOptions(sc).find(x=>x.index===boundaryIndex);
- let point=null,positions=structuredClone(sc.fieldPositions||[]).slice(0,11);
- const prompt=el('p','lm-note',wagon?(d?`${d.runs===4?'FOUR':'SIX'} · TAP SHOT DIRECTION`: 'NO BOUNDARY RECORDED'):'TAP TO PLACE · TAP A MARKER TO REMOVE');
- function paint(){for(const marker of field.querySelectorAll('.field-marker,.field-picked-line'))marker.remove();if(wagon&&point){const line=el('span','field-picked-line');const angle=Math.atan2(point.y,point.x)*180/Math.PI;line.style.width=(Math.hypot(point.x,point.y)*48)+'%';line.style.transform=`rotate(${angle}deg)`;field.append(line);}for(const [i,p] of (wagon?(point?[point]:[]):positions).entries()){const marker=el('span','field-marker',wagon?'':String(i+1));marker.style.left=(50+p.x*48)+'%';marker.style.top=(50+p.y*48)+'%';field.append(marker);}}
- const save=btn(wagon?'SAVE':'CONFIRM','lm-confirm',()=>{const oldShots=sc.wagonShots,oldPositions=sc.fieldPositions;if(wagon){if(!d||!point)return;sc.wagonShots=[...shots.filter(x=>x.index!==d.index),{...d,angle:Math.atan2(point.x,-point.y)}];}else{if(!positions.length)return;sc.fieldPositions=positions;}if(!liveSave()){sc.wagonShots=oldShots;sc.fieldPositions=oldPositions;error.textContent='Unable to save.';return;}customText='';textScroll=false;displayHidden=false;if(wagon){showWagonTemporarily();}else{clearTimeout(graphicTimer);airEvents=null;graphic=label;graphicToken++;}liveDialog.close();paintGraphicButtons();pushGraphic();});
- save.disabled=wagon||!positions.length;
- field.onclick=e=>{const r=field.getBoundingClientRect(),p=fieldPoint((e.clientX-r.left-r.width/2)/(r.width*.48),(e.clientY-r.top-r.height/2)/(r.height*.48));if(!p)return;if(wagon){if(!d||Math.hypot(p.x,p.y)<.08)return;point=p;}else{const index=positions.findIndex(q=>Math.hypot(q.x-p.x,q.y-p.y)<.11);if(index>=0)positions.splice(index,1);else if(positions.length<11)positions.push(p);else{error.textContent='MAXIMUM 11 POSITIONS';return;}}error.textContent='';save.disabled=wagon?!point:!positions.length;paint();};
- paint();actions.append(btn('CANCEL','lm-cancel',()=>liveDialog.close()),save);body.append(prompt,field,error,actions);liveDialog.append(head,body);liveDialog.showModal();
+ let shotPoint=null;
+ const shotLine=el('span','field-picked-line');
+ shotLine.hidden=true;
+ if(wagon)field.append(shotLine);
+ const positions=structuredClone(sc.fieldPositions||[]).slice(0,11);
+ const prompt=el('p','lm-note',wagon?`${d.runs===4?'FOUR':'SIX'} · TAP SHOT DIRECTION`:'TAP TO PLACE · TAP A MARKER TO REMOVE');
+ function paint(){
+  for(const marker of field.querySelectorAll('.field-marker'))marker.remove();
+  for(const [i,p] of positions.entries()){
+   const marker=el('span','field-marker',String(i+1));
+   marker.style.left=(50+p.x*48)+'%';
+   marker.style.top=(50+p.y*48)+'%';
+   field.append(marker);
+  }
+ }
+ function commit(point){
+  const oldShots=sc.wagonShots,oldPositions=sc.fieldPositions;
+  if(wagon)sc.wagonShots=[...fieldShots(sc).filter(x=>x.index!==d.index),{...d,angle:Math.atan2(point.x,-point.y)}];
+  else sc.fieldPositions=positions;
+  if(!liveSave()){
+   sc.wagonShots=oldShots;sc.fieldPositions=oldPositions;
+   error.textContent='Unable to save.';
+   return;
+  }
+  liveDialog.close();
+  if(!wagon){
+   customText='';textScroll=false;displayHidden=false;
+   clearTimeout(graphicTimer);airEvents=null;graphic=label;graphicToken++;
+   paintGraphicButtons();pushGraphic();
+  }
+ }
+ const confirm=btn(wagon?'SAVE':'CONFIRM','lm-confirm',()=>{
+  if(wagon?shotPoint:positions.length)commit(shotPoint);
+ });
+ confirm.disabled=wagon||!positions.length;
+ field.onclick=e=>{
+  const r=field.getBoundingClientRect(),p=fieldPoint((e.clientX-r.left-r.width/2)/(r.width*.48),(e.clientY-r.top-r.height/2)/(r.height*.48));
+  if(!p)return;
+  if(wagon){
+   const distance=Math.hypot(p.x,p.y);
+   if(distance<.08)return;
+   shotPoint=p;
+   shotLine.style.width=(distance*48)+'%';
+   shotLine.style.transform=`rotate(${Math.atan2(p.y,p.x)}rad)`;
+   shotLine.hidden=false;
+   error.textContent='';
+   confirm.disabled=false;
+   return;
+  }
+  const index=positions.findIndex(q=>Math.hypot(q.x-p.x,q.y-p.y)<.11);
+  if(index>=0)positions.splice(index,1);
+  else if(positions.length<11)positions.push(p);
+  else{error.textContent='MAXIMUM 11 POSITIONS';return;}
+  error.textContent='';confirm.disabled=!positions.length;paint();
+ };
+ actions.append(btn('CANCEL','lm-cancel',()=>liveDialog.close()),confirm);
+ if(!wagon)paint();
+ body.append(prompt,field,error,actions);liveDialog.append(head,body);liveDialog.showModal();
 }
 
-function selectGraphic(label){if(label==='PLAYER POSITION'&&graphic!==label){openFieldGraphic(label);return}customText='';textScroll=false;airEvents=null;displayHidden=false;clearTimeout(graphicTimer);graphic=graphic===label?'':label;graphicToken++;if(graphic==='WINFIRE')graphicToken=Date.now();if(graphic&&(eventGraphics.has(graphic)||graphic==='WINFIRE'||graphic==='WAGON')&&graphic!=='PENDING'){const token=graphicToken;graphicTimer=setTimeout(()=>{if(token!==graphicToken)return;graphic='';graphicToken++;paintGraphicButtons();pushGraphic()},6000)}clearInterval(weatherRefresh);if(graphic==='WEATHER')loadWeather();if(graphic==='WEATHER')weatherRefresh=setInterval(()=>{if(graphic==='WEATHER'&&location.hash==='#live-match')loadWeather();else clearInterval(weatherRefresh)},300000);paintGraphicButtons();pushGraphic()}
-for(const b of document.querySelectorAll('#live-match-page button')){const label=aliases[b.textContent.trim()]||b.textContent.trim();if(!supportedGraphics.has(label))continue;b.dataset.graphic=label;b.disabled=true;b.onclick=()=>{if(graphicAllowed(label)){if(label==='WAGON'&&!wagonEnabled){liveMsg('Enable WAGON checkbox first.');return}selectGraphic(label)}};}
+function selectGraphic(label){if(label==='PLAYER POSITION'&&graphic!==label){openFieldGraphic(label);return}customText='';textScroll=false;airEvents=null;displayHidden=false;clearTimeout(graphicTimer);graphic=graphic===label?'':label;graphicToken++;if(graphic==='WINFIRE')graphicToken=Date.now();if(graphic&&(eventGraphics.has(graphic)||graphic==='WINFIRE')&&graphic!=='PENDING'){const token=graphicToken;graphicTimer=setTimeout(()=>{if(token!==graphicToken)return;graphic='';graphicToken++;paintGraphicButtons();pushGraphic()},6000)}clearInterval(weatherRefresh);if(graphic==='WEATHER')loadWeather();if(graphic==='WEATHER')weatherRefresh=setInterval(()=>{if(graphic==='WEATHER'&&location.hash==='#live-match')loadWeather();else clearInterval(weatherRefresh)},300000);paintGraphicButtons();pushGraphic()}
+for(const b of document.querySelectorAll('#live-match-page button')){const label=aliases[b.textContent.trim()]||b.textContent.trim();if(!supportedGraphics.has(label))continue;b.dataset.graphic=label;b.disabled=true;b.onclick=()=>{if(graphicAllowed(label))selectGraphic(label)};}
 for(const b of document.querySelectorAll('#live-graphics button'))if(!b.dataset.graphic)b.title='Not available: this graphic requires additional data or implementation.';
-$('live-default').onclick=()=>{clearReplayPlayback();clearTimeout(graphicTimer);graphic='';airEvents=null;displayHidden=false;customText='';textScroll=false;mediaPlay=null;logoKey='';paintLogoButton();ballSpeed=null;speedRange=null;speedShown=false;wagonEnabled=false;$('live-speed').checked=false;$('live-bowlstat').dataset.speed='';$('live-wagon').checked=false;paintGraphicButtons();pushGraphic()};
+$('live-default').onclick=()=>{clearReplayPlayback();clearTimeout(graphicTimer);graphic='';airEvents=null;displayHidden=false;customText='';textScroll=false;mediaPlay=null;logoKey='';paintLogoButton();hideDeliverySpeed();speedRange=null;wagonEnabled=false;$('live-speed').checked=false;$('live-wagon').checked=false;refreshGraphicAvailability();pushGraphic()};
 function toggleNews(scroll){const v=$('live-custom-text').value.trim();customText=customText===v&&textScroll===scroll?'':v;textScroll=!!customText&&scroll;if(customText){clearTimeout(graphicTimer);graphic='';graphicToken++;airEvents=null;displayHidden=false;}paintGraphicButtons();pushGraphic()}
 $('live-text-show').onclick=()=>toggleNews(false);$('live-text-scroll').onclick=()=>toggleNews(true);
-$('live-speed').onchange=()=>{if(!$('live-speed').checked){ballSpeed=null;speedRange=null;speedShown=false;$('live-bowlstat').dataset.speed='';pushGraphic();return}if(liveDialog.open){$('live-speed').checked=false;return}
+$('live-speed').onchange=()=>{if(!$('live-speed').checked){hideDeliverySpeed();speedRange=null;pushGraphic();return}if(liveDialog.open){$('live-speed').checked=false;return}
  liveDialog.dataset.mode='ball-speed';liveDialog.replaceChildren();const head=el('div','lm-head'),body=el('div','lm-body'),grid=el('div','speed-range-grid'),status=el('p','speed-range-status','SELECT A SPEED RANGE'),actions=el('div','lm-actions');let selected=null;
- head.append(el('h2','','Bowling Speed Control'));const save=btn('SAVE','lm-confirm',()=>{if(!selected)return;speedRange=selected;ballSpeed=null;speedShown=false;$('live-bowlstat').dataset.speed='';liveDialog.close();pushGraphic()});save.disabled=true;
+ head.append(el('h2','','Bowling Speed Control'));const save=btn('SAVE','lm-confirm',()=>{if(!selected)return;hideDeliverySpeed();speedRange=selected;liveDialog.close();pushGraphic()});save.disabled=true;
  for(const range of speedRanges){const button=btn(range.join('–')+' km/h','speed-range-choice',()=>{selected=range;for(const node of grid.children)node.setAttribute('aria-pressed',String(node===button));status.textContent='CURRENT RANGE: '+range.join('–')+' km/h';save.disabled=false});button.setAttribute('aria-pressed','false');grid.append(button)}
  actions.append(btn('CANCEL','lm-cancel',()=>liveDialog.close()),save);body.append(grid,status,el('p','lm-note','SIMULATED SPEED · NOT SENSOR MEASURED'),actions);liveDialog.append(head,body);liveDialog.showModal()};
  liveDialog.addEventListener('close',()=>{if(liveDialog.dataset.mode==='ball-speed'&&!speedRange)$('live-speed').checked=false;if(liveDialog.dataset.mode==='wagon-boundary')queueMicrotask(openPendingPlayer);else if(pendingWagonIndex!==null)queueMicrotask(openPendingWagon)});
- $('live-wagon').onchange=()=>{wagonEnabled=$('live-wagon').checked;if(!wagonEnabled){pendingWagonIndex=null;if(graphic==='WAGON'){clearTimeout(graphicTimer);graphic='';graphicToken++;paintGraphicButtons();pushGraphic()}}};
+ $('live-wagon').onchange=()=>{
+  wagonEnabled=$('live-wagon').checked;
+  const hideWagon=!wagonEnabled&&graphic==='WAGON';
+  if(!wagonEnabled){
+   pendingWagonIndex=null;
+   if(hideWagon){clearTimeout(graphicTimer);graphicToken++;}
+  }
+  refreshGraphicAvailability();
+  if(hideWagon)pushGraphic();
+ };
 async function uploadBroadcast(file){const channel=window.CricBroadcast.active();if(!channel)throw Error('Activate a theme first.');const key=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join(''),type=file.type.split(';')[0],size=file.size,step=1024*1024;if(!['video/mp4','video/webm','image/png','image/jpeg','image/webp'].includes(type)||size<1||size>(type.startsWith('image/')?2:64)*step)throw Error('Use MP4/WebM up to 64 MB or PNG/JPG/WebP up to 2 MB.');for(let i=0;i<Math.ceil(size/step);i++){const q=new URLSearchParams({key,id:channel.id,size:String(size),part:String(i)}),r=await fetch('/.netlify/functions/broadcast-media?'+q,{method:'POST',headers:{'Content-Type':type},body:file.slice(i*step,(i+1)*step)});if(!r.ok)throw Error('Upload failed ('+r.status+').')}return key}
 let adDuration=0,adTimer;const mediaFeedback=typeof BroadcastChannel==='function'?new BroadcastChannel('cricoverlay.media.finished'):null;if(mediaFeedback)mediaFeedback.onmessage=e=>{const m=e.data;if(mediaPlay&&m?.key===mediaPlay.key&&m?.token===mediaPlay.token){clearTimeout(adTimer);if(mediaPlay.kind==='replay')clearReplayPlayback(true);else{mediaPlay=null;paintGraphicButtons();pushGraphic()}}};function videoDuration(file){return new Promise(resolve=>{const v=document.createElement('video'),u=URL.createObjectURL(file);const done=()=>{clearTimeout(timer);URL.revokeObjectURL(u);resolve(Number.isFinite(v.duration)?v.duration:0)};const timer=setTimeout(done,5000);v.preload='metadata';v.onloadedmetadata=done;v.onerror=done;v.src=u})}
 function mediaInput(id,drop,kind){const input=$(id),zone=$(drop);async function load(file){if(!file)return;const ref=liveRef;try{if(!file.type.startsWith(kind+'/'))throw Error('Choose a '+kind+' file.');liveMsg('Uploading '+file.name+'…');const key=await uploadBroadcast(file);if(ref!==liveRef)return;if(kind==='image'){uploadedLogoKey=key;paintLogoButton()}else {const duration=await videoDuration(file);if(ref!==liveRef)return;adKey=key;adDuration=duration;}liveMsg(file.name+' ready.')}catch(e){liveMsg(e.message)}}input.onchange=()=>load(input.files[0]);zone.ondragover=e=>e.preventDefault();zone.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])}}
@@ -723,7 +797,7 @@ function payloadRate(){return sc.balls?(sc.runs*6/sc.balls).toFixed(2):'0.00'}
 payload.info=scoreboardInfo(liveTournament,m);payload.preMatch=[liveTournament.name,sc.winner&&sc.decision&&sc.winner+' won the toss and chose to '+sc.decision].filter(Boolean);
 payload.inningsEnded=!!sc.ended;payload.boundaries=[sc.fours||0,sc.sixes||0];
 payload.target=sc.target||null;payload.chase=sc.target?[Math.max(0,sc.target-sc.runs),Math.max(0,m.overs*6-sc.balls)]:null;
-payload.jerseyColors=['#50e6ed','#ffcf13'];payload.customTeamColors=false;payload.team1=m.team1;payload.team2=m.team2;payload.rate=sc.balls?(sc.runs*6/sc.balls).toFixed(2):'0.00';payload.inningsStarted=sc.started===true;payload.card=graphic&&!['TOUR NAME','TOSS'].includes(graphic)&&graphicAllowed(graphic)?graphicData(graphic):null;payload.events=airEvents;payload.hidden=displayHidden;payload.customText=graphic==='TOUR NAME'?String(liveTournament.name||''):graphic==='TOSS'?scoreboardInfo(liveTournament,m).TOSS:customText;payload.textScroll=['TOUR NAME','TOSS'].includes(graphic)?false:textScroll;payload.ballSpeed=speedShown?ballSpeed:null;payload.logoKey=logoKey;payload.mediaPlay=mediaPlay;payload.scoreVisible=payload.inningsStarted&&!customText&&!replacementGraphics.has(graphic)&&!['TOUR NAME','TOSS'].includes(graphic);if(!payload.inningsStarted){for(const id of ids)if(id!=='live-versus')payload[id]='';payload.deliveries=[];payload.rate='';}return payload;}
+payload.jerseyColors=['#50e6ed','#ffcf13'];payload.customTeamColors=false;payload.team1=m.team1;payload.team2=m.team2;payload.rate=sc.balls?(sc.runs*6/sc.balls).toFixed(2):'0.00';payload.inningsStarted=sc.started===true;payload.card=graphic&&!['TOUR NAME','TOSS'].includes(graphic)&&graphicAllowed(graphic)?graphicData(graphic):null;payload.events=airEvents;payload.hidden=displayHidden;payload.customText=graphic==='TOUR NAME'?String(liveTournament.name||''):graphic==='TOSS'?scoreboardInfo(liveTournament,m).TOSS:customText;payload.textScroll=['TOUR NAME','TOSS'].includes(graphic)?false:textScroll;payload.ballSpeed=speedShown?ballSpeed:null;payload.freeHit=!!sc.freeHit&&!sc.ended;payload.logoKey=logoKey;payload.mediaPlay=mediaPlay;payload.scoreVisible=payload.inningsStarted&&!customText&&!replacementGraphics.has(graphic)&&!['TOUR NAME','TOSS'].includes(graphic);if(!payload.inningsStarted){for(const id of ids)if(id!=='live-versus')payload[id]='';payload.deliveries=[];payload.rate='';}return payload;}
 function broadcastStatus(message=''){$('live-broadcast-status').textContent=message}
 const picker=$('active-overlay-theme');
 function showActiveThemes(){
