@@ -32,7 +32,7 @@ text{font-family:Arial,Helvetica,sans-serif;font-weight:600}
     <stop offset="0" stop-color="#103E2B"/><stop offset="1" stop-color="#092F22"/>
   </linearGradient>
 </defs>
-<g id="card">
+<g transform="translate(0 27.5)"><g id="card">
   <rect x="270" y="90" width="1380" height="845" rx="5" fill="url(#cardBg)" stroke="#FFBD78" stroke-width="3"/>
   <rect id="tournamentHeader" x="485" y="165" width="950" height="66" rx="4" fill="url(#headerBg)" stroke="#FFBD78" stroke-width="2"/>
   <rect id="headerAccentLeft" x="485" y="165" width="9" height="66" fill="#FFBD78"/>
@@ -43,13 +43,13 @@ text{font-family:Arial,Helvetica,sans-serif;font-weight:600}
   <path id="venueLineRight" d="M1270 273H1500" stroke="#FFBD78" stroke-width="2" fill="none"/>
 
   <!-- Legend and live score summaries -->
-  <circle cx="430" cy="365" r="9" fill="#FFBD78"/>
-  <text id="teamAName" x="450" y="373" font-size="26" fill="#FFFFFF">TEAM A</text>
-  <text id="teamAScore" x="750" y="373" font-size="26" fill="#FFBD78">0/0</text>
+  <circle id="teamADot" cx="430" cy="356" r="9" fill="#FFBD78"/>
+  <text id="teamAName" x="450" y="364" font-size="26" fill="#FFFFFF">TEAM A</text>
+  <text id="teamAScore" x="498" y="398" text-anchor="middle" font-size="24" fill="#FFBD78">0/0</text>
 
-  <circle cx="1060" cy="365" r="9" fill="#F4F7F4"/>
-  <text id="teamBName" x="1080" y="373" font-size="26" fill="#FFFFFF">TEAM B</text>
-  <text id="teamBScore" x="1380" y="373" font-size="26" fill="#FFFFFF">0/0</text>
+  <circle id="teamBDot" cx="1060" cy="356" r="9" fill="#F4F7F4"/>
+  <text id="teamBName" x="1080" y="364" font-size="26" fill="#FFFFFF">TEAM B</text>
+  <text id="teamBScore" x="1128" y="398" text-anchor="middle" font-size="24" fill="#FFFFFF">0/0</text>
 
   <!-- Taller plot region -->
   <rect x="390" y="415" width="1140" height="390" fill="#092F22" fill-opacity=".28" stroke="#FFBD78" stroke-opacity=".6" stroke-width="1.5"/>
@@ -67,7 +67,7 @@ text{font-family:Arial,Helvetica,sans-serif;font-weight:600}
   <text x="330" y="610" font-size="25" text-anchor="middle" fill="#FFFFFF" transform="rotate(-90 330 610)">RUNS</text>
   <text id="inningsLabel" x="960" y="910" font-size="22" text-anchor="middle" fill="#FFBD78">1ST INNINGS</text>
 </g>
-</svg>
+</g></svg>
 
 <script>
 'use strict';
@@ -184,6 +184,24 @@ function drawWicketMarkers(group,events,progress,maxOvers,maxRuns,cls){
     addSvg(group,'text',{x:x,y:labelY,'text-anchor':'middle',class:'wicketLabel'},label);
   });
 }
+function fitText(id,size,maxWidth){
+  const el=$(id);el.removeAttribute?.('textLength');el.removeAttribute?.('lengthAdjust');el.setAttribute('font-size',String(size));
+  const width=el.getComputedTextLength();
+  if(width>maxWidth){el.setAttribute('font-size',String(Math.max(16,size*maxWidth/width)));if(el.getComputedTextLength()>maxWidth){el.setAttribute('textLength',String(maxWidth));el.setAttribute('lengthAdjust','spacingAndGlyphs');}}
+  return Math.min(maxWidth,el.getComputedTextLength());
+}
+function renderBattingLegend(a,b){
+  const second=num(state.innings)>=2;
+  $('teamADot').setAttribute('cx',430);$('teamADot').setAttribute('cy',356);$('teamAName').setAttribute('x',450);$('teamAName').setAttribute('y',364);$('teamAScore').setAttribute('text-anchor','middle');$('teamAScore').setAttribute('y',398);
+  for(const id of ['teamBDot','teamBName','teamBScore'])$(id).setAttribute('display','inline');
+  $('teamBDot').setAttribute('cx',1060);$('teamBDot').setAttribute('cy',356);$('teamBName').setAttribute('x',1080);$('teamBName').setAttribute('y',364);$('teamBScore').setAttribute('text-anchor','middle');$('teamBScore').setAttribute('y',398);
+  setText('teamAName',a.name||'TEAM A');setText('teamAScore',scoreText(a));
+  setText('teamBName',b.name||'TEAM B');setText('teamBScore',second?scoreText(b):'YET TO BAT');
+  const nameWidthA=fitText('teamAName',26,280),nameWidthB=fitText('teamBName',26,280);
+  fitText('teamAScore',24,280);fitText('teamBScore',24,280);
+  $('teamAScore').setAttribute('x',450+nameWidthA/2);
+  $('teamBScore').setAttribute('x',1080+nameWidthB/2);
+}
 function render(){
   const a=state.teamA||{},b=state.teamB||{};
   const maxOvers=Math.max(
@@ -221,18 +239,17 @@ function render(){
   accentR.setAttribute('x',headerX+headerWidth-9);
   setText('venueStage',`VENUE: ${state.venue||'—'}  |  ${state.stage||'GROUP STAGE'}`);
   const venueText=$('venueStage');
-  const venueWidth=venueText.getComputedTextLength();
+  const venueWidth=fitText('venueStage',30,1120);
   const venueLeft=960-venueWidth/2;
   const venueRight=960+venueWidth/2;
   $('venueLineLeft').setAttribute('d',`M${Math.max(320,venueLeft-255)} 273H${venueLeft-28}`);
   $('venueLineRight').setAttribute('d',`M${venueRight+28} 273H${Math.min(1600,venueRight+255)}`);
-  setText('teamAName',a.name||'TEAM A');setText('teamBName',b.name||'TEAM B');
-  for(const id of ['teamAName','teamBName']){const el=$(id);el.setAttribute('font-size','24');const width=el.getComputedTextLength();if(width>285)el.setAttribute('font-size',String(24*285/width));}
-  setText('teamAScore',scoreText(a));setText('teamBScore',scoreText(b));
+  renderBattingLegend(a,b);
   const inningsNow=Math.max(1,num(state.innings)||1);
   const ordinal=inningsNow===1?'1ST':inningsNow===2?'2ND':inningsNow===3?'3RD':`${inningsNow}TH`;
   const activeTeam=state.activeTeam|| (inningsNow===1?(a.name||'TEAM A'):(b.name||'TEAM B'));
   setText('inningsLabel',`${ordinal} INNINGS · ${activeTeam}${a.historyIncomplete||b.historyIncomplete?" · PARTIAL HISTORY":""}`);
+  fitText('inningsLabel',22,1250);
   drawAxes(maxOvers,maxRuns);
   $('pathA').setAttribute('d',makePath(pa,maxOvers,maxRuns));
   $('pathB').setAttribute('d',num(state.innings)>=2?makePath(pb,maxOvers,maxRuns):'');
@@ -252,6 +269,7 @@ window.updateOverlay=function(d){
   if(d.activeTeam!=null||d.battingTeam!=null||d.currentBattingTeam!=null)state.activeTeam=d.activeTeam??d.battingTeam??d.currentBattingTeam;
   if(d.maxOvers!=null||d.oversLimit!=null)state.maxOvers=d.maxOvers??d.oversLimit;
   if(d.innings!=null||d.currentInnings!=null||d.inningsNumber!=null)state.innings=d.innings??d.currentInnings??d.inningsNumber;
+  if((d.innings!=null||d.currentInnings!=null||d.inningsNumber!=null)&&d.activeTeam==null&&d.battingTeam==null&&d.currentBattingTeam==null)state.activeTeam='';
   const teams=d.teams??d.teamData;
   if(Array.isArray(teams)){
     if(teams[0])state.teamA={...state.teamA,...teams[0],name:teams[0].name??teams[0].teamName??state.teamA.name,progress:teams[0].progress??teams[0].overRuns??state.teamA.progress};

@@ -1,0 +1,2 @@
+# Solid compact cards
+Compact SVG cards (last wicket, milestone, bowler stats, tour boundaries, striker, non-striker, partnership) and compact HTML leader/profile/weather cards use the existing opaque #155B38 green, white typography, and #FFBD78 separator lines. Existing geometry, photos/avatars, animation, scoring and field/wagon logic are retained. Main scoreboard and large graphics are unchanged. Asset URLs updated to refresh browser caches. Existing automated suite: 139 passing tests.

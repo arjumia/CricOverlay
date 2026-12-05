@@ -1,0 +1,7 @@
+# Video reference controls update — 5 December 2026
+
+- Ball Speed: six selectable ranges (80–140 km/h), simulated integer value on each committed delivery, labelled SIM on the broadcast. No sensor is used. Turning off the switch clears the speed and restores bowling figures. Cancel does not arm the switch.
+- Wagon: the checkbox arms boundary selection independently of the current graphic; the manual WAGON button previews the stadium for six seconds. A committed batter four or six opens the tap-to-select direction dialog. Cancel leaves the recorded delivery intact; Save records the angle and temporarily shows the full-frame stadium after queued automatic cards. The checkbox stays on. Extras not credited as batter boundaries do not open the selector. Legacy saved direction indexes remain readable.
+- Player Position: tap anywhere inside the field to add up to 11 numbered markers; tap near a marker to remove. Confirm saves a compact lower-left field graphic, without a header or names. It remains until toggled off or another manual graphic is selected. Existing saved coordinates remain readable.
+- The stadium is an original SVG recreation, not the exact photographic stadium in the reference. Four lines are blue; six lines are yellow and curved (design choice).
+- Tests: Node regression suite and Chromium component-level interaction checks. Live Netlify, OBS/PRISM and real account synchronization were not tested.

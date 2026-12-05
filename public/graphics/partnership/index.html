@@ -19,26 +19,22 @@ text{font-weight:600}
 </head>
 <body>
 <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" aria-label="Compact current partnership overlay">
-<defs>
-  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B6844"/><stop offset="1" stop-color="#155B38"/></linearGradient>
-  <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#103E2B"/><stop offset="1" stop-color="#092F22"/></linearGradient>
-</defs>
-<g id="replacementPosition" transform="translate(0 52.5)"><g id="graphic">
+<g id="replacementPosition" transform="translate(0 88.8)"><g id="graphic">
   <!-- Reduced-size compact partnership card, centered near the bottom -->
-  <rect x="535" y="805" width="850" height="175" rx="4" fill="url(#panel)" stroke="#FFBD78" stroke-width="3"/>
-  <rect x="735" y="817" width="450" height="42" rx="4" fill="url(#deep)" stroke="#FFBD78" stroke-width="2"/>
-  <text id="partnershipHeader" x="960" y="846" font-size="28" text-anchor="middle" fill="#FFFFFF">CURRENT PARTNERSHIP | 0 (0)</text>
+  <rect x="680" y="700" width="560" height="140" rx="0" fill="#155B38" stroke="#FFBD78" stroke-width="2"/>
+  <rect x="735" y="708" width="450" height="32" rx="0" fill="#155B38" stroke="#FFBD78" stroke-width="2"/>
+  <text id="partnershipHeader" x="960" y="731" font-size="23" text-anchor="middle" fill="#FFFFFF">CURRENT PARTNERSHIP | 0 (0)</text>
 
   <g id="leftSide">
-    <text id="b1name" x="735" y="900" font-size="30" text-anchor="middle" fill="#FFFFFF">PLAYER 01</text>
-    <text id="b1score" x="735" y="941" font-size="24" text-anchor="middle" fill="#FFBD78">00 | 00</text>
+    <text id="b1name" x="820" y="777" font-size="25" text-anchor="middle" fill="#FFFFFF">PLAYER 01</text>
+    <text id="b1score" x="820" y="813" font-size="23" text-anchor="middle" fill="#FFFFFF">00 | 00</text>
   </g>
 
-  <path d="M960 875V955" stroke="#FFBD78" stroke-width="2"/>
+  <path d="M960 748V832" stroke="#FFBD78" stroke-width="2"/>
 
   <g id="rightSide">
-    <text id="b2name" x="1185" y="900" font-size="30" text-anchor="middle" fill="#FFFFFF">PLAYER 02</text>
-    <text id="b2score" x="1185" y="941" font-size="24" text-anchor="middle" fill="#FFBD78">00 | 00</text>
+    <text id="b2name" x="1100" y="777" font-size="25" text-anchor="middle" fill="#FFFFFF">PLAYER 02</text>
+    <text id="b2score" x="1100" y="813" font-size="23" text-anchor="middle" fill="#FFFFFF">00 | 00</text>
   </g>
 </g>
 </g></svg>
@@ -63,11 +59,11 @@ function fit(id,value,max,size){size=Math.round(size*(size<=23?1.15:size<=32?1.1
 }
 function calcSR(r,b){return b>0?100*r/b:0;}
 function render(){
- fit('b1name',state.batter1Name||'PLAYER 01',330,27);
- fit('b2name',state.batter2Name||'PLAYER 02',330,27);
+ fit('b1name',state.batter1Name||'PLAYER 01',250,25);
+ fit('b2name',state.batter2Name||'PLAYER 02',250,25);
  $('b1score').textContent=`${fmt(state.batter1Runs).padStart(2,"0")} | ${fmt(state.batter1Balls).padStart(2,"0")}`;
  $('b2score').textContent=`${fmt(state.batter2Runs).padStart(2,"0")} | ${fmt(state.batter2Balls).padStart(2,"0")}`;
- $('partnershipHeader').textContent=`CURRENT PARTNERSHIP | ${fmt(state.partnershipRuns)} (${fmt(state.partnershipBalls)})`;
+ fit('partnershipHeader',`CURRENT PARTNERSHIP | ${fmt(state.partnershipRuns)} (${fmt(state.partnershipBalls)})`,430,23);
 }
 function setVisible(v){visible=!!v;if(ready)$('graphic').classList.toggle('is-visible',visible);}
 window.showOverlay=()=>setVisible(true);
@@ -138,5 +134,5 @@ window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='i')showOverlay()
 const endpoint=params.get('dataUrl');
 if(endpoint){async function poll(){try{const r=await fetch(endpoint,{cache:'no-store'});if(!r.ok)throw Error(r.status);updateOverlay(await r.json());}catch(e){console.warn('Partnership live data unavailable',e);}finally{setTimeout(poll,1000);}}poll();}
 </script>
-<script>(()=>{const p=new URLSearchParams(location.search);if(p.has('slotY')){const v=Number(p.get('slotY'));if(Number.isFinite(v))document.getElementById('replacementPosition').setAttribute('transform',`translate(0 ${52.5+v-945})`);}})();</script></body>
+<script>(()=>{const p=new URLSearchParams(location.search);if(p.has('slotY')){const v=Number(p.get('slotY'));if(Number.isFinite(v))document.getElementById('replacementPosition').setAttribute('transform',`translate(0 ${88.8+v-858.8})`);}})();</script></body>
 </html>
